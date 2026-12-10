@@ -1,0 +1,268 @@
+---
+title: "AI engineer interview questions on LLMs, embeddings, RAG and vector databases, with answers"
+description: "What Indian product companies, GCCs and AI startups ask AI and GenAI engineers in 2026: transformer and attention basics, tokens, the KV cache, quantization, streaming, embeddings and similarity, vector index types (HNSW vs IVF), chunking, hybrid search, re-ranking, RAG evaluation and security. With answers, a portfolio lab and a 10-week plan."
+slug: ai-engineer-interview-questions-llms-rag-vector-databases
+hub: careers
+category: tech-careers
+subcategory: ai-and-the-engineering-job
+tags: [ai-engineering, generative-ai, llm, embeddings, rag, vector-databases, pgvector, interviews, evaluation, india]
+type: supporting
+tldr: "AI engineer interviews test whether you can ship a reliable LLM feature, not whether you can recite model names. Know how transformers use attention, why tokens and context length drive cost and memory (the KV cache), what quantization trades, and why streaming uses server-sent events. For retrieval, know embeddings and cosine similarity, HNSW vs IVF indexes, chunking choices, hybrid search with BM25 plus vectors merged by reciprocal rank fusion, re-ranking, and how to evaluate faithfulness and retrieval quality. Bring one project with an evaluation set, cost per request and prompt-injection defences."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://arxiv.org/abs/1706.03762
+  - https://github.com/pgvector/pgvector
+  - https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf
+  - https://docs.ragas.io/
+  - https://genai.owasp.org/llm-top-10/
+  - https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events
+  - https://pib.gov.in/PressReleasePage.aspx?PRID=2190655
+---
+
+## In short
+
+- **AI engineering is mostly software engineering** around a model: data, retrieval, evaluation, cost, latency, safety and fallbacks.
+- **Model basics interviewers expect:** attention, tokens, context windows, the KV cache, temperature, quantization and streaming.
+- **Retrieval basics:** embeddings, similarity measures, vector indexes (HNSW and IVF), chunking, hybrid search and re-ranking.
+- **Evaluation is the differentiator.** A demo is not proof; a scored test set is.
+- **Security and privacy matter:** prompt injection, data leakage, and India's DPDP Rules for personal data.
+- **One project** with numbers beats ten tutorial notebooks.
+- This post supports our pillar [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/), extends [AI and the engineering job in India](/blog/ai-and-the-engineering-job-india/) and rewrites parts 17, 18 and 21 to 23 of our earlier IT career guide.
+
+<ToolLink app="documents" tool="resume" label="Add an AI project with real metrics to your resume" />
+
+<Callout type="note" title="About salary claims">
+Our old guide said GenAI skills add "50 to 100 percent" to salaries. We found no source for those numbers, so they are removed. Use dated, named salary surveys and real offers instead; see [Salary negotiation in India](/blog/salary-negotiation-india/).
+</Callout>
+
+## What AI engineer roles look like
+
+| Title you may see | What the work is | Interview focus |
+| --- | --- | --- |
+| AI engineer / GenAI engineer | Build features on top of hosted or open models | Retrieval, prompts, evaluation, APIs, cost |
+| ML engineer | Train, fine-tune, serve and monitor models | ML fundamentals, data pipelines, serving |
+| Applied scientist | Research-heavy modelling work | Maths, papers, experiments |
+| Backend engineer on an AI team | Services, queues, data stores around AI features | Normal backend rounds plus AI system design |
+
+Most openings in Indian product companies and GCCs are the first and last kinds [LIKELY]. That is good news for backend engineers: your existing skills cover more than half the job. Read [Database, caching and Kafka interview questions](/blog/database-caching-kafka-interview-questions/) and [System design, microservices and API design](/blog/system-design-microservices-api-design-guide/).
+
+## LLM fundamentals
+
+### Transformers and attention
+
+Modern large language models (LLMs) are based on the **transformer** (Vaswani et al., "Attention Is All You Need", 2017). Text is split into **tokens**, each token becomes a vector, and **attention** layers let every token weigh information from other tokens. Decoder-only models, which most chat models are, generate one token at a time, each based on all previous tokens.
+
+- **Self-attention:** tokens attend to other tokens in the same sequence.
+- **Cross-attention:** tokens in one sequence attend to another sequence, as in encoder-decoder models for translation, or text attending to image features.
+
+### Tokens, context and cost
+
+- Pricing and limits are counted in **tokens**, not words. English text averages a little under one word per token; many Indian languages use more tokens for the same meaning, which raises cost [LIKELY].
+- The **context window** is the most tokens the model can read and write in one call.
+- Longer prompts cost more and are slower, and models can miss facts buried in the middle of very long contexts. Retrieval that sends only relevant text often beats stuffing everything in.
+
+### The KV cache
+
+While generating, the model stores the attention **keys and values** for every earlier token so it does not recompute them. This **KV cache** grows linearly with context length and with the number of parallel requests, which is why long contexts need much more GPU memory and why serving systems manage this cache carefully.
+
+### Sampling settings
+
+| Setting | Effect |
+| --- | --- |
+| Temperature | Lower is more predictable; higher is more varied |
+| Top-p | Samples only from the smallest set of tokens covering probability p |
+| Max output tokens | Caps length and cost |
+| Structured output (JSON schema) | Forces a machine-readable shape; still validate it |
+
+For extraction and classification use low temperature and a schema. For brainstorming, higher temperature is fine.
+
+### Quantization
+
+Quantization stores weights in fewer bits (for example 8 or 4 bits instead of 16) to cut memory and speed up inference, with some loss of quality.
+
+- **Post-training quantization (PTQ)** converts a trained model; fast and cheap.
+- **Quantization-aware training (QAT)** simulates low precision during training, so the model adapts and usually loses less quality.
+
+### Fine-tuning vs prompting vs retrieval
+
+| Need | First choice |
+| --- | --- |
+| Answers must use your private or fresh documents | Retrieval (RAG) |
+| A consistent format or tone | Prompting with examples, then structured output |
+| A narrow task at very high volume and low cost | Fine-tune a small model, after you have an evaluation set |
+| New knowledge that changes often | Retrieval, not fine-tuning |
+
+### Streaming
+
+Users wait less when tokens appear as they are generated. Most LLM APIs stream with **server-sent events (SSE)**: one long HTTP response that the server keeps writing to. SSE is one-way, works through ordinary HTTP infrastructure and reconnects automatically in browsers. WebSockets are two-way and suit chat apps that also push other events, but need more setup.
+
+### LLM questions with answers
+
+**Why does memory grow with context length?** The KV cache stores keys and values for every token already seen, for every layer, so memory grows linearly with tokens per request.
+
+**How do you reduce hallucinations?** Ground answers in retrieved sources, ask the model to cite them, allow "I don't know", lower temperature for factual tasks, and check claims against sources in evaluation.
+
+**How do you cut cost?** Shorter prompts, caching repeated prompts or answers, a smaller model for easy requests with routing to a bigger one, batching offline jobs, and capping output tokens.
+
+**What do you do when the provider is down?** Timeouts, retries with backoff, a fallback model or provider, and a graceful message in the product.
+
+## Embeddings and vector databases
+
+### Embeddings
+
+An **embedding** model turns text (or images) into a fixed-length vector, such that similar meanings land close together. Common sizes run from a few hundred to a few thousand dimensions. Bigger vectors may capture more but cost more storage and search time.
+
+| Similarity | What it measures | Note |
+| --- | --- | --- |
+| Cosine similarity | Angle between vectors | Ignores length |
+| Dot product | Angle and length | Equals cosine similarity when vectors are normalised to length 1 |
+| Euclidean (L2) distance | Straight-line distance | Ranking matches cosine for normalised vectors |
+
+Always use the same model for documents and queries, and re-embed everything when you change models.
+
+### Vector indexes
+
+Exact search compares the query with every vector, which is too slow at millions of vectors. **Approximate nearest neighbour (ANN)** indexes trade a little recall for big speed gains.
+
+| Index | How it works | Strengths | Weaknesses |
+| --- | --- | --- | --- |
+| HNSW | A layered graph; search hops toward closer neighbours | Strong speed and recall; no training step | More memory; slower to build |
+| IVF (for example IVFFlat) | Clusters vectors; searches only the nearest clusters | Faster build, less memory | Needs data before building; recall depends on how many clusters you probe |
+| Product quantization | Compresses vectors into short codes | Fits huge collections in memory | Lower accuracy unless re-scored |
+
+pgvector's documentation describes this same trade-off for PostgreSQL: HNSW gives a better speed-recall balance but builds slower and uses more memory than IVFFlat.
+
+### Which store to use
+
+| Option | Good when |
+| --- | --- |
+| PostgreSQL with pgvector | You already run Postgres and want vectors next to your data with SQL filters and transactions |
+| A dedicated vector database (for example Milvus, Qdrant, Weaviate, Pinecone) | Very large collections, high query volume, built-in sharding |
+| A local library (for example Chroma or FAISS) | Prototypes, small offline tools |
+
+Metadata filtering (tenant, language, date) is a common source of bugs and slow queries: a filter applied after ANN search can return too few results. Check how your store combines filters with the index.
+
+## RAG: retrieval-augmented generation
+
+### The pipeline
+
+```mermaid
+flowchart LR
+  A["Documents"] --> B["Clean and chunk"]
+  B --> C["Embed chunks"]
+  C --> D["Vector + keyword index"]
+  Q["User question"] --> E["Embed query + keyword search"]
+  D --> E
+  E --> F["Merge results (RRF)"]
+  F --> G["Re-rank top results"]
+  G --> H["Prompt with sources"]
+  H --> I["LLM answer with citations"]
+```
+
+### Chunking
+
+| Strategy | When it works |
+| --- | --- |
+| Fixed size with overlap (for example a few hundred tokens, 10 to 20 percent overlap) | A simple baseline for plain text |
+| Structure-aware (headings, sections, paragraphs) | Documentation, policies, contracts |
+| Semantic chunking (split where meaning shifts) | Long, loosely structured text |
+| Parent-child (search small chunks, send the larger parent) | When small chunks match well but lack context |
+
+Keep the source title, section and URL with each chunk so answers can cite them.
+
+### Hybrid search and re-ranking
+
+- **Dense vectors** capture meaning ("leave encashment" matches "getting paid for unused leave").
+- **Sparse keyword search (BM25)** catches exact terms: product codes, section numbers, names.
+- **Reciprocal rank fusion (RRF)** merges the two ranked lists by adding 1 / (k + rank) for each document across lists, with k often set to 60 (Cormack et al., 2009). It needs no score calibration.
+- A **re-ranker** (a cross-encoder model that reads the query and each candidate together) re-orders the top 20 to 50 results more accurately than vector similarity alone.
+- **Contextual compression** trims retrieved chunks to the sentences that matter, which saves tokens.
+
+### Evaluating RAG
+
+| What to measure | Question it answers |
+| --- | --- |
+| Context recall / hit rate | Did retrieval find the passage that holds the answer? |
+| Context precision, MRR, nDCG | Were the useful passages ranked near the top? |
+| Faithfulness | Is every claim in the answer supported by the retrieved text? |
+| Answer relevance | Does the answer address the question? |
+| Latency and cost per request | Can we afford it at real traffic? |
+
+Tools such as RAGAS compute several of these with an LLM as judge; spot-check judge scores by hand. **nDCG** scores ranking quality using graded relevance and rewards relevant items near the top; **RRF** is a merging method, not a metric.
+
+Start with 50 to 100 real questions with expected answers and source passages. Run them on every change to chunking, embeddings, prompts or models.
+
+### RAG questions with answers
+
+**How do you handle very large documents?** Chunk by structure, store section metadata, use parent-child retrieval, and summarise sections for a coarse first pass if needed.
+
+**Retrieval looks right but answers are wrong. What do you check?** Whether the right chunk reaches the prompt after re-ranking and truncation, whether the prompt tells the model to use only the sources, and whether chunks are cut mid-table or mid-sentence.
+
+**When would you choose HNSW over IVFFlat?** For a growing collection needing high recall and low latency, when you can afford the memory. IVFFlat suits faster builds and tighter memory, and works best when the data is loaded before building.
+
+**How do you keep answers fresh?** Incremental ingestion on document change, a last-updated field on each chunk, and filters or boosts for newer content.
+
+## Security and privacy
+
+- **Prompt injection** is first in the OWASP Top 10 for LLM applications. Retrieved web pages or emails can contain instructions; treat all retrieved and user text as data, never as instructions, and limit what tools the model can call.
+- **Sensitive data leakage:** do not put secrets or other users' data in prompts; filter retrieval by the user's permissions.
+- **Insecure output handling:** escape model output before rendering HTML, and never run generated code or SQL without checks.
+- **Personal data in India:** the Digital Personal Data Protection Rules, 2025 were notified in November 2025 (PIB) and phase in over the following months. Get consent and minimise personal data sent to third-party APIs.
+- **Cost abuse:** rate-limit per user and cap input and output tokens.
+
+## Portfolio lab: a cited answer service
+
+Build a small service that answers questions over a public document set (for example official labour code FAQs or open-source project docs):
+
+1. Ingest and chunk by headings; store chunks in PostgreSQL with pgvector and a keyword index.
+2. Hybrid search with RRF, then re-rank the top 30.
+3. An API endpoint that streams the answer over SSE with inline citations.
+4. Structured output for a "sources" list, validated with a schema.
+5. An evaluation set of 60 questions; report hit rate, faithfulness, p95 latency and cost per 1,000 questions.
+6. A prompt-injection test set (documents containing hostile instructions) and the defences you added.
+7. A README with trade-offs and failure cases.
+
+## A 10-week plan
+
+| Weeks | Focus | Output |
+| --- | --- | --- |
+| 1 to 2 | LLM basics: tokens, sampling, structured output, streaming | Small API calling a model with retries and timeouts |
+| 3 to 4 | Embeddings and vector search | pgvector store with HNSW, filter tests |
+| 5 to 6 | RAG pipeline: chunking, hybrid search, re-ranking | Working cited answers |
+| 7 | Evaluation | 60-question set and a scored report |
+| 8 | Security and privacy | Injection tests, permission filters |
+| 9 | Cost and latency tuning | Before-and-after numbers |
+| 10 | Write-up, resume, mock interviews | Public repo and one-page design doc |
+
+<Chart type="bar" title="Suggested hours over 10 weeks (8 hrs/week)" data={[{"area":"LLM basics","hours":16},{"area":"Embeddings + vectors","hours":16},{"area":"RAG pipeline","hours":16},{"area":"Evaluation","hours":8},{"area":"Security + privacy","hours":8},{"area":"Cost tuning","hours":8},{"area":"Write-up + mocks","hours":8}]} x="area" y={["hours"]} />
+
+## Common mistakes
+
+- Showing a demo with no evaluation numbers.
+- Changing chunking, model and prompt at once, so you cannot tell what helped.
+- Using only vector search and missing exact-match queries.
+- Sending personal data to an external API without consent.
+- Treating retrieved text as trusted instructions.
+
+## Related reading
+
+- [AI and the engineering job in India](/blog/ai-and-the-engineering-job-india/)
+- [AI agent interview guide: tools, LangChain, LangGraph and multi-agent systems](/blog/ai-agents-langchain-langgraph-interview-guide/)
+- [Database, caching and Kafka interview questions](/blog/database-caching-kafka-interview-questions/)
+- [Tech interview prep: DSA, system design and behavioural rounds](/blog/tech-interview-prep-india-dsa-system-design/)
+- [Upskilling for software engineers](/blog/upskilling-courses-books-engineers-india/)
+
+## Sources
+
+- Vaswani et al., "Attention Is All You Need" (2017), arXiv 1706.03762.
+- pgvector documentation (HNSW and IVFFlat).
+- Cormack, Clarke and Buettcher, "Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods" (SIGIR 2009).
+- RAGAS documentation.
+- OWASP Top 10 for LLM Applications.
+- MDN Web Docs: server-sent events.
+- PIB: DPDP Rules, 2025 notified (PRID 2190655).

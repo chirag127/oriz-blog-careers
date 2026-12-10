@@ -1,0 +1,216 @@
+---
+title: "AI agent interview guide: tool calling, LangChain, LangGraph, MCP and multi-agent systems"
+description: "What Indian product companies, GCCs and AI startups ask engineers building AI agents in 2026: when to use an agent vs a plain workflow, tool calling and MCP, LangChain runnables vs plain SDKs, LangGraph state graphs, reducers, checkpointing and human-in-the-loop, multi-agent delegation, budgets and safety, with interview Q&A and a portfolio lab."
+slug: ai-agents-langchain-langgraph-interview-guide
+hub: careers
+category: tech-careers
+subcategory: ai-and-the-engineering-job
+tags: [ai-agents, langgraph, langchain, mcp, multi-agent, tool-calling, ai-engineering, interviews, india]
+type: supporting
+tldr: "Interviewers hiring for AI agent roles care most about judgement: knowing when a fixed workflow beats an autonomous agent, designing safe tools with narrow permissions, managing state and retries, and setting hard limits on steps and cost. Know how tool calling and the Model Context Protocol (MCP) work, what frameworks such as LangChain and LangGraph add (and when plain SDK calls are cleaner), how cyclic state graphs, state reducers, checkpointing and human-in-the-loop interrupts work, and how to stop multi-agent loops from failing or overspending. Bring one small evaluated agent with approvals and a step cap."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://www.anthropic.com/research/building-effective-agents
+  - https://modelcontextprotocol.io/introduction
+  - https://python.langchain.com/docs/introduction/
+  - https://langchain-ai.github.io/langgraph/
+  - https://genai.owasp.org/llm-top-10/
+---
+
+## In short
+
+- **Start simple.** Most tasks need a fixed workflow (a prompt, a router, or a short chain), not an open-ended agent.
+- **An agent is a loop:** the model chooses a tool, the app runs it, feeds the result back, and repeats until done or a limit is hit.
+- **Tool design matters more than framework choice.** Clear schemas, validation, narrow permissions and idempotent writes.
+- **LangChain** gives composable building blocks (prompts, runnables, loaders, splitters, memory); **LangGraph** models cyclic agent workflows with state, checkpoints and human approvals.
+- **Multi-agent systems** split work across roles, but add latency, cost and failure modes; use them only when one well-prompted agent cannot do the job.
+- **Guardrails are mandatory:** step limits, token budgets, timeouts, approvals before risky actions and trace logging.
+- This post supports our pillar [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/), extends [AI and the engineering job in India](/blog/ai-and-the-engineering-job-india/) and rewrites parts 19 and 24 to 26 of our earlier IT career guide.
+
+<ToolLink app="documents" tool="resume" label="Frame your agent project around reliability and cost" />
+
+## Workflow or agent: the first question interviewers ask
+
+Before picking any library, interviewers want to hear whether you even need an agent.
+
+| Pattern | Control flow | Cost and predictability | Use when |
+| --- | --- | --- | --- |
+| Single call with retrieval | One LLM call | Low, very predictable | Summaries, extraction, cited Q&A |
+| Prompt chain | Fixed sequence of steps, with code checks between them | Low to medium, predictable | Draft then check then format |
+| Router | One call classifies the request and picks a fixed path | Low, predictable | Support tickets, billing vs technical |
+| Parallel fan-out | Several fixed calls run together, then combined | Medium, predictable | Checking tone, facts and policy at once |
+| Agent loop | The model picks the next tool call until finished | Higher, less predictable | Open-ended tasks where the steps depend on what earlier tools find |
+
+Saying "I would start with a fixed workflow and add an agent loop only for the step that truly varies" is usually a strong answer.
+
+```mermaid
+flowchart LR
+  U["User goal + state"] --> M["LLM decides: answer or call tool"]
+  M -- "Tool call" --> G{"Allowed and within budget?"}
+  G -- Yes --> T["Run tool, validate output"]
+  T --> U
+  G -- "Needs approval" --> H["Pause for human"]
+  H --> T
+  G -- "Limit hit" --> F["Stop safely, return partial result"]
+  M -- "Final answer" --> A["Return answer + trace"]
+```
+
+## Tool calling and MCP
+
+### How tool calling works
+
+You give the model a list of tools, each with a name, a plain description and a JSON schema for its arguments. The model does not run anything; it returns a structured request such as `lookup_order(order_id="123")`. Your application checks permissions, validates the arguments, runs the function and sends the result back as the next message.
+
+Good tool habits:
+
+- Keep descriptions clear and specific; vague descriptions cause wrong calls.
+- Return short, structured errors the model can recover from ("order not found" instead of a stack trace).
+- Split read tools from write tools; require approval or extra checks for writes.
+- Make write tools idempotent (see [System design, microservices and API design](/blog/system-design-microservices-api-design-guide/)).
+
+### Model Context Protocol (MCP)
+
+The **Model Context Protocol (MCP)** is an open standard for connecting AI apps to external tools and data sources through a uniform server interface, instead of writing custom glue code for every model and app. Know what problem it solves and remember that an MCP server is still untrusted external input if it reads third-party data.
+
+## LangChain: what it provides and when to skip it
+
+LangChain bundles common pieces for LLM apps:
+
+| Piece | What it does |
+| --- | --- |
+| Prompt templates | Reusable system and user prompts with named variables |
+| Runnables (expression language) | A shared interface (`invoke`, `stream`, `batch`) to chain prompts, models and parsers, replacing older Chain classes |
+| Document loaders and text splitters | Read files and split them into chunks for retrieval |
+| Memory / message history | Keep recent turns, or summarise older turns to stay inside the context window |
+| Streaming and callbacks | Emit tokens as they arrive and log traces |
+
+### Framework vs plain SDK
+
+| Choice | Pros | Cons |
+| --- | --- | --- |
+| Plain provider SDK + your own helpers | Fewer dependencies, easier to debug, no hidden prompts | You write your own retries, loaders and tracing hooks |
+| LangChain / similar framework | Fast prototyping, many integrations | Fast-moving APIs, extra abstraction layers |
+
+In interviews, explain the trade-off calmly. Many production teams prototype with a framework and keep the core loop thin and explicit.
+
+## LangGraph: stateful agent workflows
+
+Standard pipeline tools use a **directed acyclic graph (DAG)**: steps run once in order and never loop back. An agent needs **cycles**: try a tool, inspect the result, fix a mistake and try again.
+
+LangGraph models an agent as a **state graph**:
+
+| Concept | Role |
+| --- | --- |
+| State | A typed object passed through the graph (messages, intermediate results, step count, errors) |
+| Node | A function (an LLM call, a tool call or plain code) that reads state and returns updates |
+| Edge and conditional edge | Fixed transitions, or a router function that picks the next node from the current state |
+| State reducer | A function that merges a node's update into state (for example appending new messages instead of overwriting the list) |
+| Compile step | Validates the graph structure and turns the builder into a runnable with checkpointing and interrupts attached |
+
+### Checkpointing and human-in-the-loop
+
+- **Checkpointing** saves a snapshot of state after each step, keyed by a thread ID in a database. That lets a long-running workflow survive restarts, replay from an earlier step for debugging, and keep separate users' sessions isolated.
+- **Human-in-the-loop** uses an **interrupt** before a sensitive node (sending an email, issuing a refund, running a database change). The graph pauses, stores its checkpoint, shows the proposed action to a person, and resumes with their approval or edit.
+
+## Multi-agent systems
+
+A multi-agent setup splits work across specialised roles (for example a planner, a researcher, a coder and a reviewer), instead of one prompt doing everything. Frameworks such as CrewAI, AutoGen and LangGraph's multi-agent patterns all build on a few basic topologies:
+
+| Topology | How it works | Watch out for |
+| --- | --- | --- |
+| Supervisor and workers | One supervisor delegates sub-tasks to specialists and collects answers | Supervisor becomes a bottleneck; extra token cost |
+| Handoffs | The active agent transfers the conversation to another specialist | Ping-pong loops without a cap |
+| Parallel specialists | Several agents analyse the same input independently, then a merger combines them | Conflicting answers; parallel cost |
+| Evaluator-optimiser | One agent produces work, another critiques it against a rubric for at most N rounds | Diminishing returns after 2 to 3 rounds |
+
+### Coordination and fault tolerance
+
+- Pass **structured state** (typed JSON) between agents rather than huge chat transcripts.
+- Give each agent its own **step cap, timeout and token budget**.
+- Put **circuit breakers** and retries with backoff around external tools.
+- Provide a **fallback** (a simpler path or handing off to a human) when an agent hits its limit.
+- Avoid giving agents conflicting "personalities" that waste tokens arguing; clear role instructions and output schemas work better.
+
+## Safety, cost and evaluation
+
+### Hard limits every production agent needs
+
+1. **Maximum steps** (for example 8 to 12 tool turns) and a **total wall-clock timeout**.
+2. **Token and spend caps** per request and per user.
+3. **Least-privilege tools:** read-only by default; destructive or external actions need approval.
+4. **Prompt-injection defences:** treat tool outputs (web pages, emails, database rows) as untrusted data; validate arguments on the server, never trusting the model's judgement alone. The OWASP Top 10 for LLM Applications highlights excessive agency alongside prompt injection.
+5. **Full traces:** log every prompt, tool call, argument, result, latency and token count.
+
+### Evaluating an agent
+
+Unlike simple Q&A, an agent has two things to score:
+
+- **Outcome:** did it solve the task correctly, checked against a ground-truth state or rubric?
+- **Trajectory:** did it call the right tools, avoid unnecessary loops, respect limits and stay within cost?
+
+Build 30 to 50 realistic test cases, including adversarial and impossible tasks (where the right answer is to ask for help or refuse). Run them in CI whenever you change prompts, tools or models.
+
+## Interview questions with answers
+
+**How does a cyclic graph differ from a DAG?** A DAG runs forward with no loops. A cyclic graph lets execution loop back (for example model → tool → model) until a stop condition or step cap is reached.
+
+**Why do state reducers matter?** Without a reducer, returning a new value for a state key overwrites the old one. A reducer defines how updates merge, such as appending to a message list or keeping the maximum error count.
+
+**How do you stop an agent from looping forever or running up a huge bill?** Hard step limits, per-request token and cost budgets, timeouts on every tool, loop detection (stopping if the same tool call repeats with the same arguments) and a fallback response.
+
+**When should you use multiple agents instead of one?** When sub-tasks need clearly different tool sets, permissions or context windows (for example isolating untrusted web browsing from an internal database tool), or when tasks can run in parallel. Otherwise one agent with well-named tools is simpler, faster and cheaper.
+
+**How do you add human approval to a long-running agent?** Persist the graph state to a database with a checkpoint before the sensitive step, return a pending status to the user interface, and resume from the saved checkpoint once a human approves, edits or rejects.
+
+**How do you keep agent memory under control?** Keep only the last few turns verbatim, summarise older turns, and move long-term facts into a structured store or retrieval index instead of growing the prompt forever.
+
+## Portfolio lab: a data-cleaning or triage agent with guardrails
+
+Build a small, self-contained agent backed by a local SQLite database:
+
+1. **Tools:** read rows, inspect schema, propose SQL or Python clean-up fixes, and apply an approved fix.
+2. **State graph:** inspect → propose plan → **human approval interrupt** → apply fix → verify → finish (or retry once on verification error).
+3. **Checkpointing:** persist state in SQLite keyed by thread ID so restarting the process resumes cleanly.
+4. **Guardrails:** read-only tools run freely; any write tool requires approval; max 8 steps; 30-second timeout per tool; strict schema validation.
+5. **Evaluation:** 25 test datasets (including bad inputs and an injection string inside a table cell); report success rate, average steps, tokens per run and zero unapproved writes.
+6. **README:** explain why you chose this workflow over a single prompt and over a multi-agent setup.
+
+## A 6-week plan
+
+| Week | Focus | Output |
+| --- | --- | --- |
+| 1 | Tool calling with a plain SDK, schemas, retries and streaming | Small tool-calling CLI |
+| 2 | Workflow patterns: chaining, routing, parallel calls | Compare workflow vs agent on one task |
+| 3 | Stateful graphs: nodes, edges, reducers, checkpointing | Graph prototype with SQLite checkpoints |
+| 4 | Human-in-the-loop and safety (budgets, approvals, injection tests) | Approval gate and negative tests |
+| 5 | Multi-agent pattern (one supervisor + two workers) and comparison | Cost and latency table vs single agent |
+| 6 | Evaluation suite, write-up and mock interviews | Public repo with metrics |
+
+## Common mistakes
+
+- Reaching for a multi-agent framework for a task one prompt or a short script can solve.
+- Giving an agent write or delete tools without approval gates or sandboxing.
+- No step cap or spend cap.
+- Evaluating only by eyeballing two happy-path demos.
+- Passing full raw histories between agents until context windows overflow.
+
+## Related reading
+
+- [AI and the engineering job in India](/blog/ai-and-the-engineering-job-india/)
+- [AI engineer interview questions: LLMs, RAG and vector databases](/blog/ai-engineer-interview-questions-llms-rag-vector-databases/)
+- [System design, microservices and API design](/blog/system-design-microservices-api-design-guide/)
+- [Backend interview questions on Git, Python and Node.js](/blog/backend-interview-questions-git-python-nodejs/)
+- [Tech interview prep: DSA, system design and behavioural rounds](/blog/tech-interview-prep-india-dsa-system-design/)
+
+## Sources
+
+- Anthropic, "Building effective agents".
+- Model Context Protocol documentation: introduction.
+- LangChain documentation: introduction and runnables.
+- LangGraph documentation: state graphs, persistence and human-in-the-loop.
+- OWASP Top 10 for LLM Applications (prompt injection and excessive agency).

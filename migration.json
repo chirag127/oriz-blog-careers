@@ -219,9 +219,9 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-17-genai.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-17-genai/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial for the ai hub. Career angle merged into ai-and-the-engineering-job-india; tutorial text still pending in the ai hub."
+    "new_slug": "ai-engineer-interview-questions-llms-rag-vector-databases",
+    "status": "merged",
+    "note": "Transformer, tokens, KV cache, quantization (PTQ vs QAT), sampling and SSE streaming rewritten with Q&A; LLM gateway lab folded into the cited answer service lab."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-17-terraform.mdx",
@@ -240,16 +240,16 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-18-rag.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-18-rag/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "ai-engineer-interview-questions-llms-rag-vector-databases",
+    "status": "merged",
+    "note": "pgvector semantic search, HNSW vs IVFFlat, sparse vs dense, RRF and nDCG rewritten with pgvector docs and the RRF paper as sources."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-19-agents.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-19-agents/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "ai-agents-langchain-langgraph-interview-guide",
+    "status": "merged",
+    "note": "Agent loop, MCP, state graphs, reducers, compile step and checkpointing rewritten; data-cleaning agent lab kept with approval gates."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-19-cicd.mdx",
@@ -275,9 +275,9 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-21-genai-fundamentals.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-21-genai-fundamentals/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial for the ai hub. Career angle merged into ai-and-the-engineering-job-india; tutorial text still pending in the ai hub."
+    "new_slug": "ai-engineer-interview-questions-llms-rag-vector-databases",
+    "status": "merged",
+    "note": "Embeddings, similarity measures, fine-tuning vs prompting and hallucination Q&A rewritten. Unsourced 50-100% salary claim dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-21-testing.mdx",
@@ -296,9 +296,9 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-22-vector-databases.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-22-vector-databases/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "ai-engineer-interview-questions-llms-rag-vector-databases",
+    "status": "merged",
+    "note": "Vector index types, store choice (pgvector, dedicated DBs, local libraries) and metadata filtering rewritten. Unsourced salary claim dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-23-interviews.mdx",
@@ -310,16 +310,16 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-23-rag-architectures.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-23-rag-architectures/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "ai-engineer-interview-questions-llms-rag-vector-databases",
+    "status": "merged",
+    "note": "Chunking strategies, hybrid search, re-ranking, contextual compression and RAG evaluation metrics rewritten. Unsourced salary claim dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-24-langchain.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-24-langchain/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "ai-agents-langchain-langgraph-interview-guide",
+    "status": "merged",
+    "note": "Prompt templates, runnables, loaders, splitters and memory rewritten with a framework vs plain SDK trade-off. Unsourced salary claim dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-24-remote-jobs.mdx",
@@ -331,9 +331,9 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-25-langgraph.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-25-langgraph/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "ai-agents-langchain-langgraph-interview-guide",
+    "status": "merged",
+    "note": "State graphs, conditional routing, checkpointing and human-in-the-loop interrupts rewritten with Q&A. Unsourced salary claim dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-25-visas.mdx",
@@ -352,9 +352,9 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-26-multi-agent.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-26-multi-agent/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "ai-agents-langchain-langgraph-interview-guide",
+    "status": "merged",
+    "note": "Supervisor, handoff, parallel and evaluator-optimiser topologies, delegation and fault tolerance rewritten (CrewAI and AutoGen named as examples). Unsourced salary claim dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-27-udemy-courses.mdx",
