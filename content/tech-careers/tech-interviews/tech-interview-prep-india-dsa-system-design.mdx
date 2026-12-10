@@ -1,0 +1,187 @@
+---
+title: "Tech interview prep for Indian engineers: DSA, system design and behavioural rounds in 12 weeks"
+description: "How product companies, GCCs and startups in India interview software engineers in 2026: the usual loop, a pattern-based DSA plan, a 4-step system design method, STAR stories for behavioural rounds, mock interviews and a 12-week schedule that fits a full-time job."
+slug: tech-interview-prep-india-dsa-system-design
+hub: careers
+category: tech-careers
+subcategory: tech-interviews
+tags: [tech-interviews, dsa, system-design, behavioural-interview, star-method, mock-interviews, product-companies, gcc, india]
+type: supporting
+tldr: "Most Indian product companies and GCCs run a loop of an online assessment, one or two coding rounds, a system design round for mid-level and above, and a hiring-manager or behavioural round. Prepare by patterns, not by problem count: about 150 well-chosen problems across 15 patterns beat 600 random ones. For design, use a fixed 4-step method: requirements, rough estimates, high-level design, then deep dives and trade-offs. Write 6 to 8 STAR stories with numbers. Do weekly timed mock interviews. Twelve weeks at 8 to 10 hours a week is enough for most working engineers."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://onlinecourses.nptel.ac.in/
+  - https://ocw.mit.edu/
+  - https://www.techinterviewhandbook.org/
+---
+
+## In short
+
+- **Know the loop.** Online assessment (OA), 1 to 2 coding rounds, system design (mid-level and above), and a behavioural or hiring-manager round. Some firms add a machine-coding or low-level design round.
+- **DSA by pattern.** Learn about 15 patterns (two pointers, sliding window, BFS/DFS, heaps, dynamic programming and so on) through about 150 problems.
+- **System design by method.** Requirements → estimates → high-level design → deep dives and trade-offs.
+- **Behavioural by stories.** 6 to 8 STAR stories with numbers, each reusable for several questions.
+- **Mock interviews weekly** from week 4 onward.
+- This post supports our pillar [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/) and draws on our earlier IT career guide parts on DSA and interviews, rewritten.
+
+<ToolLink app="documents" tool="resume" label="Fix your one-page resume before you apply" />
+
+## The usual interview loop in India
+
+| Round | Who runs it | What it tests | Typical length |
+| --- | --- | --- | --- |
+| Online assessment | Platform test | 2 to 3 coding problems, sometimes MCQs | 60 to 90 minutes |
+| Coding round 1 and 2 | Engineers | Problem solving, clean code, complexity | 45 to 60 minutes each |
+| Machine coding / LLD | Engineers (common at Indian startups) | Build a small working system in 90 minutes; classes and interfaces | 90 to 120 minutes |
+| System design | Senior engineers | Architecture, scaling, trade-offs | 45 to 60 minutes |
+| Hiring manager / behavioural | Manager | Ownership, conflict, impact, motivation | 30 to 60 minutes |
+| HR | Recruiter | Pay, notice, joining date | 15 to 30 minutes |
+
+Services companies often use aptitude tests plus a technical interview on your resume. GCCs of global companies usually copy their headquarters' loop. Indian startups like machine-coding rounds. Read [Services vs product vs GCC](/blog/services-vs-product-vs-gcc-india/).
+
+```mermaid
+flowchart LR
+  A["Referral or application"] --> B["Recruiter screen"]
+  B --> C["Online assessment"]
+  C --> D["Coding rounds"]
+  D --> E{"Mid-level or above?"}
+  E -- Yes --> F["System design / LLD"]
+  E -- No --> G["Hiring manager"]
+  F --> G
+  G --> H["HR and offer"]
+```
+
+## DSA: learn patterns, not problem counts
+
+| Pattern | Example problem types | Problems to do |
+| --- | --- | --- |
+| Arrays and hashing | Two sum, group anagrams | 10 |
+| Two pointers | Pair sums in sorted arrays, container with most water | 8 |
+| Sliding window | Longest substring without repeats | 8 |
+| Stack | Valid parentheses, next greater element | 8 |
+| Binary search | Search in rotated array, binary search on answer | 10 |
+| Linked list | Reverse, detect cycle, merge | 8 |
+| Trees | Traversals, lowest common ancestor, BST checks | 15 |
+| Heaps | Top K, merge K lists, median stream | 8 |
+| Backtracking | Subsets, permutations, N-Queens | 8 |
+| Graphs | BFS, DFS, islands, topological sort | 15 |
+| Shortest paths | Dijkstra, 0-1 BFS | 5 |
+| Dynamic programming 1D and 2D | Climbing stairs, LIS, knapsack, edit distance | 20 |
+| Greedy and intervals | Merge intervals, meeting rooms | 10 |
+| Tries | Prefix search | 4 |
+| Bit manipulation and maths | Single number, power of two | 5 |
+
+That is about 150 problems. For each one:
+
+1. Try for 25 minutes alone.
+2. If stuck, read only the hint or the pattern, then try again.
+3. After solving, write the time and space complexity and one sentence on the key idea.
+4. Re-solve it from scratch after 7 days.
+
+### How to talk during a coding round
+
+- Repeat the problem in your own words and ask about input size and edge cases.
+- State a brute-force approach and its complexity, then improve it.
+- Write clean code with good names; avoid one-letter variables except loop counters.
+- Test with a small example and one edge case before saying "done".
+
+Interviewers in India commonly score communication and testing as heavily as the final answer [LIKELY].
+
+## System design: a 4-step method
+
+```mermaid
+flowchart TD
+  A["1. Requirements: functional + non-functional (5 min)"] --> B["2. Estimates: users, QPS, storage (5 min)"]
+  B --> C["3. High-level design: APIs, services, data stores (15 min)"]
+  C --> D["4. Deep dives: bottlenecks, caching, consistency, failure (20 min)"]
+  D --> E["Summarise trade-offs (5 min)"]
+```
+
+### Topics to cover
+
+| Area | What to know |
+| --- | --- |
+| Data stores | SQL vs NoSQL, indexes, replication, sharding |
+| Caching | Cache-aside, TTLs, invalidation, hot keys |
+| Messaging | Queues vs logs (for example Kafka), at-least-once delivery, idempotency |
+| APIs | REST design, pagination, rate limiting, auth |
+| Reliability | Retries with backoff, timeouts, circuit breakers |
+| Scale | Load balancing, CDN, horizontal scaling |
+| Consistency | Strong vs eventual, read-your-writes |
+| Observability | Logs, metrics, traces, alerts |
+
+### Practice systems
+
+URL shortener, rate limiter, notification service, chat, news feed, file storage, payment ledger, ride matching, search autocomplete, and a booking system with seat locking. For each, write a one-page design doc. Our [upskilling post](/blog/upskilling-courses-books-engineers-india/) lists the core books.
+
+### Low-level design and machine coding
+
+For Indian startups, practise building a parking lot, splitwise-style expense sharer, elevator system or snake-and-ladder game in 90 minutes with clean classes, interfaces and tests. Focus on extensibility: what changes if a new vehicle type or payment method is added?
+
+## Behavioural rounds: STAR stories
+
+Write 6 to 8 stories in **STAR** form (Situation, Task, Action, Result), each with a number.
+
+| Story theme | Example question it answers |
+| --- | --- |
+| Biggest technical impact | "Tell me about your best project." |
+| Production incident you owned | "Describe a failure." |
+| Disagreement with a senior | "How do you handle conflict?" |
+| Ambiguous project you clarified | "Tell me about dealing with ambiguity." |
+| Mentoring or helping a teammate | "Have you led others?" |
+| Missed deadline and recovery | "Tell me about a mistake." |
+| Learning something fast | "How do you learn new tech?" |
+| Pushing back on scope | "Have you said no to a stakeholder?" |
+
+Example: "Our nightly batch failed twice a week (S). I was asked to stabilise it (T). I added idempotent retries and split the job into three stages with checkpoints (A). Failures dropped to zero for 3 months and runtime fell from 4 hours to 90 minutes (R)."
+
+## Mock interviews
+
+- Start in week 4, once a week.
+- Use peers, mentors or free peer-matching platforms.
+- Record yourself once; most people talk too little while coding.
+- Keep a mistake log and review it before real interviews.
+
+## A 12-week plan for working engineers
+
+| Weeks | DSA (5 hrs/week) | Design (3 hrs/week) | Behavioural (1 hr/week) |
+| --- | --- | --- | --- |
+| 1 to 3 | Arrays, two pointers, window, stack, binary search | Read fundamentals: databases, caching | Write 3 STAR stories |
+| 4 to 6 | Linked lists, trees, heaps | 3 practice designs | Write 3 more; first mock |
+| 7 to 9 | Graphs, backtracking, DP | 4 practice designs + 1 LLD | Mocks weekly |
+| 10 to 12 | Mixed timed sets, re-solves | 3 designs under time + mocks | Final polish |
+
+<Chart type="bar" title="Suggested hours over 12 weeks by interview area" data={[{"area":"DSA","hours":60},{"area":"System design + LLD","hours":36},{"area":"Behavioural","hours":12},{"area":"Mock interviews","hours":9}]} x="area" y={["hours"]} />
+
+## After the interview
+
+- Send a short thank-you note to the recruiter.
+- Write down every question within an hour; it helps the next attempt.
+- If you get an offer, read [Salary negotiation in India](/blog/salary-negotiation-india/) and the [offer letter checklist](/blog/offer-letter-checklist-india/) before you say yes.
+
+## Common mistakes
+
+- Grinding hundreds of random problems without re-solving.
+- Jumping to code before clarifying the problem.
+- Drawing a design with every buzzword but no trade-offs.
+- Generic behavioural answers with no numbers.
+- Applying to dream companies first, before warming up on others.
+
+## Related reading
+
+- [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/)
+- [Engineering levels and bands in India](/blog/engineering-levels-bands-india/)
+- [ATS resume and portfolio overhaul](/blog/ats-resume-portfolio-overhaul-india/)
+- [Referrals and cold outreach](/blog/referrals-cold-outreach-job-search-india/)
+- [Upskilling for software engineers](/blog/upskilling-courses-books-engineers-india/)
+
+## Sources
+
+- NPTEL courses on data structures and algorithms.
+- MIT OpenCourseWare (algorithms and distributed systems lectures).
+- Tech Interview Handbook (free open guide).

@@ -1,0 +1,162 @@
+---
+title: "Indian payslip decoded line by line: earnings, deductions, Form 130 and errors to catch"
+description: "How to read every line of a monthly Indian salary slip in tax year 2026-27: basic, HRA, special allowance, LTA, employer vs employee PF, professional tax, TDS under the Income-tax Act 2025, reimbursements, and a monthly error-check routine."
+slug: indian-payslip-decoded-line-by-line
+hub: careers
+category: salary-ctc
+subcategory: payslip-decoded
+tags: [payslip, salary-slip, basic-pay, hra, special-allowance, tds, epf, professional-tax, form-130, india]
+type: supporting
+tldr: "An Indian payslip has two columns: Earnings (gross pay) and Deductions, and Earnings minus Deductions equals your Net Pay (in-hand salary). Employer PF, gratuity provision and group insurance sit in your CTC but usually do not appear in monthly Earnings. Under the Code on Wages (in force since 21 November 2025), basic pay is often 40% to 50% of gross. Check four numbers every month: your basic pay, that employee PF matches your EPFO UAN passbook, that monthly TDS tracks your chosen tax regime, and that paid days (LOP) are accurate."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: true
+sensitive: false
+sources:
+  - https://upload.indiacode.nic.in/view-casepdf?id=AC_CEN_6_0_00035_201929_1608714855550&type=act
+  - https://www.epfo.gov.in/epf-scheme/
+  - https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf
+  - https://www.incometaxindia.gov.in/documents/d/guest/form-130-faqs
+  - https://wm.incometaxindia.gov.in/w/tax-rates%E2%80%8B
+  - https://www.gov.uk/payslips
+---
+
+<Callout type="info" title="General information, not tax or payroll advice">
+
+This article explains common line items on Indian private-sector payslips for tax year 2026-27 under the Income-tax Act, 2025 and the Labour Codes, as checked on 11 December 2026. Company payroll templates use slightly different names for flexible allowances. Check your own appointment letter, payroll portal and Form 130 for exact figures.
+
+</Callout>
+
+## In short
+
+- **Gross Pay (Earnings)** is the total monthly cash earned before deductions—it is **less** than CTC ÷ 12 because employer PF, gratuity provision, insurance and annual variable pay stay outside monthly earnings.
+- **Net Pay (In-Hand)** = Gross Earnings minus Employee PF, Professional Tax, Income Tax (TDS), and any voluntary deductions (VPF, meal card, cab, loan recovery).
+- **Header fields matter** for loans, visas and background checks: check your exact legal name, PAN, UAN, Bank Account, Designation, Joining Date, and **Paid Days / LOP (Loss of Pay)**.
+- **Special Allowance** is simply the balancing figure to reach gross pay—it is fully taxable under both tax regimes.
+- **Never ignore a TDS spike in January–March:** if you forget to submit investment proofs (old regime) or forget to declare a previous employer's salary, payroll deducts the entire year's remaining tax from your last two or three payslips.
+- This post supports our pillar [CTC to in-hand salary in India](/blog/ctc-to-in-hand-salary-india/).
+
+<ToolLink app="money" tool="salary-in-hand" label="Verify your payslip math in the in-hand salary calculator" />
+
+## Anatomy of a sample Indian payslip (Rs 18 lakh fixed CTC)
+
+Suppose you hold a Rs 18 lakh fixed CTC with uncapped 12% PF, 50% basic pay under the Code on Wages, and you are in the default **new tax regime** for tax year 2026-27. Here is what one monthly payslip looks like:
+
+### Top header block (check once on joining, and after every promotion)
+
+| Field | What to check | Why it matters |
+| --- | --- | --- |
+| **Employee Name & PAN** | Must match PAN card and Aadhaar | Mismatched PAN causes 20% TDS or missing credit in AIS |
+| **UAN (EPFO)** | Single 12-digit number across jobs | Multiple UANs break 5-year continuous PF service |
+| **Date of Joining & Designation** | Must match appointment letter | Verified line by line during [background verification](/blog/background-verification-india/) |
+| **Payable Days / LOP Days** | Should be full month unless unpaid leave taken | A payroll attendance glitch quietly cuts gross pay |
+| **Tax Regime** | New (default) or Old | Sets monthly TDS for the whole year |
+
+### Earnings vs Deductions table (illustrative monthly numbers)
+
+| Earnings | Monthly (Rs) | Deductions | Monthly (Rs) |
+| --- | --- | --- | --- |
+| **Basic Salary** | 67,000 | **Employee EPF (12% of basic)** | 8,040 |
+| **House Rent Allowance (HRA)** | 26,800 | **Professional Tax (PT)** | 200 |
+| **Special / Flexible Allowance** | 44,980 | **Income Tax (TDS)** | 10,275 |
+| **Total Gross Earnings** | **1,38,780** | **Total Deductions** | **18,515** |
+| | | **Net Pay (In-Hand)** | **1,20,265** |
+
+*(Where did the rest of the Rs 1,50,000/month CTC go? Employer PF at Rs 8,040/month + Gratuity provision at Rs 3,223/month = Rs 11,263/month stays outside Gross Earnings. Note: Rs 1,38,780 × 12 = Rs 16,65,360 gross; after Rs 75,000 standard deduction, taxable income is Rs 15,90,360; new-regime tax + 4% cess is Rs 1,23,296/year, or about Rs 10,275 a month.)*
+
+```mermaid
+flowchart LR
+  A["Annual CTC ÷ 12 (Rs 1,50,000)"] --> B["Outside payslip earnings: Employer PF + Gratuity + Insurance (~Rs 11,260)"]
+  A --> C["Payslip Gross Earnings (Rs 1,38,780)"]
+  C --> D["Employee PF (Rs 8,040) → goes to your EPFO account"]
+  C --> E["Professional Tax (Rs 200) → State Govt"]
+  C --> F["Income Tax TDS (~Rs 10,275) → Central Govt"]
+  C --> G["Net Pay to Bank Account (~Rs 1,20,265)"]
+```
+
+## Every Earnings line explained
+
+### 1. Basic Salary
+Your fixed core wage. Under **section 2(y) of the Code on Wages, 2019** (effective 21 November 2025), excluded allowances cannot exceed 50% of total remuneration without rolling back into wages. Most modern Indian payslips therefore set basic at **45% to 50% of fixed gross**. Basic is 100% taxable and anchors your EPF, gratuity, bonus and often notice-pay recovery.
+
+### 2. House Rent Allowance (HRA)
+Typically 40% of basic in non-metros and 50% of basic in metro cities.
+- Under the **new tax regime** (the default for tax year 2026-27), HRA is **fully taxable**—there is no HRA exemption.
+- Under the **old tax regime**, HRA is partially exempt if you actually pay rent and submit rent receipts (and landlord PAN if annual rent exceeds Rs 1 lakh).
+
+### 3. Special Allowance (or Flexible Benefit Plan / Balancing Allowance)
+The leftover cash that brings your earnings up to agreed gross pay. It is **100% taxable** unless your employer lets you allocate parts of it into tax-exempt reimbursements (for example, corporate NPS employer contribution up to 14% of basic in the new regime, or old-regime buckets such as meal vouchers, LTA, telephone/internet bills and books).
+
+### 4. Leave Travel Allowance (LTA), Books, Fuel and Meal Cards
+- **In the new tax regime:** LTA, meal cards and most old-regime allowances are **taxable**. Only narrow items—such as official conveyance/tour reimbursements actually spent for work duties, and **employer NPS up to 14% of basic**—reduce tax.
+- **In the old tax regime:** LTA covers domestic travel fares (not hotels or food) for two journeys in a four-year block; meal cards, telephone bills and official fuel reimbursements can be exempt against actual bills.
+
+### 5. Arrears, Bonus and Variable Pay
+When an appraisal takes effect retroactively (say announced in June effective April), the April–May difference appears as **Salary Arrears**. Variable pay or joining bonuses appear in the month paid and immediately push that month's **TDS** higher because payroll recalculates your projected annual tax.
+
+### 6. Employer NPS (if opted)
+If you opted into Corporate NPS, it may appear as a separate earnings/deduction neutral line or an employer benefit line so payroll excludes up to **14% of basic** from taxable income under the new regime. See [EPF, VPF and NPS inside your CTC](/blog/epf-vpf-nps-in-ctc-india/).
+
+## Every Deductions line explained
+
+| Deduction | Who receives it | Statutory rule |
+| --- | --- | --- |
+| **Employee EPF** | Your EPFO account | 12% of basic (or capped at Rs 1,800/month if company uses the Rs 15,000 ceiling) |
+| **VPF (Voluntary PF)** | Your EPFO account | Optional extra contribution; interest on own contributions above Rs 2.5 lakh/year is taxable |
+| **Professional Tax (PT)** | State Government | Capped at **Rs 2,500/year** by Article 276 of the Constitution; typically Rs 200/month (Rs 300 in one month in some states). States like Delhi and Haryana levy zero PT |
+| **Income Tax (TDS)** | Central Government | Monthly average of your projected annual tax under the Income-tax Act, 2025 |
+| **ESI (Employees' State Insurance)** | ESIC | Applies only if monthly gross is within the ESI statutory wage ceiling (0.75% employee share) |
+| **Labour Welfare Fund (LWF)** | State Welfare Board | Tiny semi-annual or annual deduction (often Rs 10 to Rs 50) in states that levy it |
+| **Notice / Loan / Cab / Insurance Top-Up** | Employer | Only permitted under Code on Wages if authorised by you or by contract |
+
+<Chart type="bar" title="Where a Rs 1,50,000/month fixed CTC actually goes in our worked example (Rs)" data={[{"bucket":"Net in-hand pay","amount":120265},{"bucket":"Total PF + Gratuity saved","amount":19303},{"bucket":"Income tax + PT","amount":10475}]} x="bucket" y={["amount"]} />
+
+## Why your net pay changes suddenly in certain months
+
+1. **January, February and March (the JFM TDS shock).** If you opted for the old regime and missed submitting rent or 80C proofs by January, payroll switches those claims to zero and recovers the entire year's missed tax in the last two or three payslips.
+2. **Bonus or RSU vesting month.** When RSUs vest or an annual bonus hits, payroll adds the entire value to your annual projection and deducts TDS at your marginal slab (up to 31.2% with cess). In a big RSU vesting month, your cash payslip can drop sharply unless shares are sold to cover tax. Read [RSU, ESOP and ESPP tax in India](/blog/rsu-esop-espp-tax-india/).
+3. **Mid-year job change.** Declaring your previous employer's salary causes your new employer to raise monthly TDS for the remaining months so you do not owe a lump sum in July. See [Two employers in one tax year](/blog/two-employers-one-tax-year-india/).
+4. **February Professional Tax bump.** In Maharashtra and a few other states, PT is Rs 200 for 11 months and Rs 300 in February to reach the Rs 2,500 yearly cap.
+
+## Payslip vs Form 130 vs AIS: how they tie together
+
+Under the **Income-tax Act, 2025** (applicable from tax year 2026-27), **Form 130** replaces the familiar Form 16 as your annual salary TDS certificate.
+
+- **Payslips** show monthly accruals and deductions.
+- **Form 130** sums all 12 payslips (plus perquisites like RSU vests) after year-end and certifies total TDS deposited against your PAN.
+- **AIS (Annual Information Statement)** on the income-tax e-filing portal shows what your employer actually filed in its quarterly TDS returns.
+
+If your March YTD TDS on the payslip is Rs 1,30,000, your Form 130 and AIS must show Rs 1,30,000 too. Never wait until July to discover that a small company deducted TDS on your payslip without depositing it.
+
+<ToolLink app="documents" tool="pdf-text" label="Inspect your payslip or Form 130 PDF locally on your device" />
+
+## A 5-minute monthly payslip audit
+
+1. **Check Payable Days:** confirm zero accidental LOP days.
+2. **Check EPF passbook (once a quarter):** verify that Employee PF deducted on your payslip actually landed in your EPFO UAN passbook alongside the employer share.
+3. **Check YTD TDS vs AIS (in October and March):** confirm your employer is depositing TDS quarterly.
+4. **Save the PDF to personal storage:** home loans, visas, rental applications and future salary negotiations all ask for your last 3 to 6 payslips.
+
+## India vs the world: how payslips compare
+
+- **United Kingdom:** payslips show Gross Pay, **PAYE Income Tax** (driven by a cumulative tax code like `1257L`), **National Insurance**, Student Loan (if applicable) and **Workplace Pension**; employers are legally required to issue itemised payslips on or before payday (`gov.uk`).
+- **United States:** biweekly pay stubs show Gross, Federal Income Tax, State Income Tax (where applicable), **Social Security (6.2% up to $184,500 in 2026)**, **Medicare (1.45%)**, pre-tax **401(k)** and health insurance premiums.
+- **India:** Indian payslips uniquely break fixed salary into multiple historical sub-allowances (Basic, HRA, Special Allowance, LTA) largely because of old-regime tax exemptions—a complexity that is slowly simplifying as most salaried employees move to the new tax regime.
+
+## Related reading
+
+- [CTC to in-hand salary in India](/blog/ctc-to-in-hand-salary-india/)
+- [EPF, VPF and NPS inside your CTC](/blog/epf-vpf-nps-in-ctc-india/)
+- [RSU, ESOP and ESPP tax in India](/blog/rsu-esop-espp-tax-india/)
+- [Two employers in one tax year in India](/blog/two-employers-one-tax-year-india/)
+- [Full and final settlement and gratuity under the Labour Codes](/blog/full-and-final-settlement-gratuity-india/)
+
+## Sources
+
+- The Code on Wages, 2019, section 2(y) and authorised deductions chapter (India Code).
+- Employees' Provident Fund Organisation, EPF Scheme overview (`epfo.gov.in`).
+- Income-tax Act, 2025 as amended by the Finance Act, 2026 (Income Tax Department).
+- Income Tax Department, Form 130 FAQs and Tax Rates for 2026-27 (`incometaxindia.gov.in`).
+- UK Government, Payslips: Employee Rights (`gov.uk`).

@@ -1,0 +1,162 @@
+---
+title: "ATS-friendly resume and portfolio for Indian engineers: how to reframe service work and prove impact"
+description: "How to write a one-page ATS-friendly resume in India: structure, bullet formula with numbers, how to describe IT services and support work honestly, what to leave out, portfolio projects that impress, and a checklist before you apply."
+slug: ats-resume-portfolio-overhaul-india
+hub: careers
+category: job-search
+subcategory: resumes
+tags: [resume, ats, portfolio, cv, job-search, it-services, projects, india]
+type: supporting
+tldr: "Most Indian tech resumes are filtered first by an applicant tracking system and then skimmed by a recruiter for under a minute. Use one page (two for 10+ years), a single-column layout, standard headings and plain text that a parser can read. Write each bullet as action + what you built or changed + measurable result. Describe service-company work honestly but in terms of the problems you solved, not the client's product name or your training. Two or three deployed portfolio projects with tests and a README are worth more than ten tutorial clones. Never inflate titles, dates or pay; background checks catch it."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://www.ncs.gov.in/
+  - https://www.epfindia.gov.in/site_en/index.php
+  - https://git-scm.com/book/en/v2
+---
+
+## In short
+
+- **One page, one column, standard headings.** Fancy two-column templates often break ATS parsing.
+- **Bullet formula:** verb + what you did + how + result with a number.
+- **Reframe honestly.** "Handled tickets" becomes "Cut average resolution time from 40 to 15 minutes by scripting log triage in Python".
+- **Leave out:** photo, date of birth, marital status, full address, long objective statements, every training you attended.
+- **Portfolio:** 2 to 3 real projects, deployed, with tests and a clear README.
+- **Match the job description** for each application by reordering skills and bullets, not by inventing experience.
+- This post supports our pillar [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/) and rewrites our earlier "Resume and portfolio overhaul" part of the IT career guide.
+
+<ToolLink app="documents" tool="resume" label="Build a clean one-page resume on your device" />
+
+## How resumes are read
+
+```mermaid
+flowchart LR
+  A["You apply"] --> B["ATS parses text into fields"]
+  B --> C["Recruiter filters by keywords, years, location"]
+  C --> D["Recruiter skims 30 to 60 seconds"]
+  D --> E{"Clear impact + match?"}
+  E -- Yes --> F["Shortlisted"]
+  E -- No --> G["Rejected"]
+```
+
+An ATS cannot read text inside images, odd tables or multi-column graphics reliably. Recruiters scan the top third first. Put your strongest proof there.
+
+## The structure
+
+| Section | What goes in | Length |
+| --- | --- | --- |
+| Header | Name, city, phone, email, LinkedIn, GitHub or portfolio | 2 lines |
+| Summary (optional) | Role + years + 2 strengths with proof | 2 to 3 lines |
+| Skills | Languages, frameworks, cloud, tools, grouped | 3 to 4 lines |
+| Experience | Company, title (as in HR records), dates, 3 to 5 bullets each | Most of the page |
+| Projects | 2 to 3 projects with link and one-line impact | 4 to 6 lines |
+| Education | Degree, institution, year | 1 to 2 lines |
+| Certifications (only relevant ones) | Name, year | 1 line |
+
+Use dates and titles exactly as they appear in your relieving letter and EPFO history. Mismatches are the top reason for background verification flags. See [Background verification in India](/blog/background-verification-india/).
+
+## The bullet formula
+
+**Verb + what + how + result.**
+
+| Weak | Strong |
+| --- | --- |
+| Worked on Java microservices | Built 3 Spring Boot services for order tracking; p95 latency fell from 800 ms to 220 ms after adding Redis caching |
+| Responsible for production support | Automated log triage with Python scripts, cutting average ticket resolution from 40 to 15 minutes for a 12-person support team |
+| Did testing | Wrote 400 Selenium tests in a CI pipeline; regression time dropped from 2 days to 3 hours |
+| Knowledge of AWS | Deployed a FastAPI service on AWS Lambda with Terraform; monthly cost under $20 |
+
+If you do not have exact numbers, use honest approximations ("about 30%") and be ready to explain how you measured.
+
+## Reframing IT services and support work
+
+People in IT services often feel their work "does not count". It does, if you describe the engineering problem.
+
+1. **Name the problem, not the client.** Client names may be confidential. "A European bank's payments platform" is fine.
+2. **Separate training from work.** Company training programmes belong in one line, if at all.
+3. **Highlight automation and ownership.** Scripts, dashboards, runbooks and fixes you drove.
+4. **Show scale.** Users, transactions, tickets, services, team size.
+5. **Do not overclaim.** If you supported a system, say "supported" or "maintained", and give what you improved.
+
+Read [Services vs product vs GCC](/blog/services-vs-product-vs-gcc-india/) for how product interviewers read services resumes.
+
+## What to leave out
+
+- Photo, date of birth, gender, marital status, religion, father's name.
+- Full home address (city is enough).
+- "Objective: to work in a challenging environment..."
+- Every soft skill as a list ("hard-working, team player").
+- Current and expected CTC (share during the recruiter call, not on the resume). See [Salary negotiation in India](/blog/salary-negotiation-india/).
+- References ("available on request" adds nothing).
+
+## Portfolio projects that work
+
+| Good project trait | Why it matters |
+| --- | --- |
+| Solves a real problem (yours or someone's) | Shows judgement, not just following a tutorial |
+| Deployed and usable | Proves you can ship |
+| Tests and CI | Shows professional habits |
+| Clear README: problem, design, trade-offs, how to run | Recruiters and engineers read it |
+| Clean Git history | Shows how you work (see *Pro Git*) |
+
+Examples sized for a working engineer:
+
+- A rate-limited REST API with auth, tests and a small dashboard.
+- A data pipeline that pulls public data daily, cleans it and serves charts.
+- A CLI tool that automates a painful task in your workflow, published as a package.
+- A small AI tool with an evaluation set showing accuracy, not just a chat wrapper. See [AI and the engineering job](/blog/ai-and-the-engineering-job-india/).
+
+Our old guide suggested five huge "platform" projects with elaborate names. We replaced that advice: two finished, well-documented projects beat five half-built ones.
+
+## Tailoring for each application
+
+```mermaid
+flowchart TD
+  A["Read job description"] --> B["Highlight top 8 keywords and skills"]
+  B --> C["Move matching skills to the top of the skills line"]
+  C --> D["Reorder bullets so matching work comes first"]
+  D --> E["Adjust summary to the role in one line"]
+  E --> F["Save as PDF with a clear file name"]
+```
+
+Keep a master resume with every bullet, and cut a one-page version per role in 10 minutes.
+
+## Formatting rules
+
+- PDF unless the portal asks for Word.
+- Standard fonts, 10 to 11.5 point body.
+- Consistent date format (for example "Jan 2023 – Mar 2025").
+- File name: `Firstname-Lastname-Backend-Engineer.pdf`.
+- No text inside images or icons for key information.
+
+<Chart type="bar" title="Where a recruiter's first 60 seconds usually go (illustrative)" data={[{"section":"Header + summary","seconds":10},{"section":"Latest role bullets","seconds":25},{"section":"Skills","seconds":10},{"section":"Projects","seconds":10},{"section":"Education","seconds":5}]} x="section" y={["seconds"]} />
+
+*Illustrative split, not measured data.*
+
+## Checklist before you apply
+
+- One page (two only for 10+ years).
+- Every bullet has a verb and a result.
+- Titles and dates match your documents.
+- GitHub and portfolio links work.
+- Spelling checked; read aloud once.
+- Tailored to this job description.
+
+## Related reading
+
+- [Referrals and cold outreach for Indian job seekers](/blog/referrals-cold-outreach-job-search-india/)
+- [Tech interview prep](/blog/tech-interview-prep-india-dsa-system-design/)
+- [Career switch plan](/blog/career-switch-india-plan/)
+- [Background verification in India](/blog/background-verification-india/)
+- [Fake job offers and job scams in India](/blog/job-scams-fake-offers-india/)
+
+## Sources
+
+- National Career Service portal (ncs.gov.in).
+- Employees' Provident Fund Organisation (for service history consistency).
+- *Pro Git*, second edition.
