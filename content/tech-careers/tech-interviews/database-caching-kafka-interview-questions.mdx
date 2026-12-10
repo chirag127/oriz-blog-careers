@@ -1,0 +1,257 @@
+---
+title: "Database, caching and Kafka interview questions for backend engineers: PostgreSQL, MongoDB, Redis and Kafka"
+description: "What Indian product companies and GCCs ask backend engineers about data in 2026: PostgreSQL indexes, query plans, transactions and MVCC; MongoDB document modelling and the ESR index rule; Redis caching patterns, stampedes and rate limiting; Kafka partitions, offsets and dead letter queues. With answers and three portfolio labs."
+slug: database-caching-kafka-interview-questions
+hub: careers
+category: tech-careers
+subcategory: tech-interviews
+tags: [tech-interviews, backend, postgresql, mongodb, redis, caching, kafka, event-streaming, databases, india]
+type: supporting
+tldr: "Data questions decide most mid-level backend interviews. For PostgreSQL, know index types, how to read EXPLAIN ANALYZE, isolation levels and MVCC. For MongoDB, know when to embed or reference, the Equality-Sort-Range index rule and the 16 MB document limit. For Redis, know cache-aside, TTLs, the three cache failure modes (penetration, avalanche, stampede) and a sorted-set rate limiter. For Kafka, know partitions, consumer groups, offset commits, producer acks and dead letter queues. Build one small lab for each and explain the numbers you measured."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://www.postgresql.org/docs/current/indexes-types.html
+  - https://www.postgresql.org/docs/current/transaction-iso.html
+  - https://www.postgresql.org/docs/current/using-explain.html
+  - https://www.mongodb.com/docs/manual/data-modeling/
+  - https://www.mongodb.com/docs/manual/reference/limits/
+  - https://redis.io/docs/latest/develop/data-types/
+  - https://kafka.apache.org/documentation/
+---
+
+## In short
+
+- **Data rounds are where mid-level candidates win or lose.** Interviewers ask how your data is stored, indexed, cached and moved.
+- **PostgreSQL:** index types, reading a query plan, isolation levels, MVCC and VACUUM, connection pooling.
+- **MongoDB:** model around how the app reads data; embed what is read together, reference what grows without limit.
+- **Redis:** cache-aside with TTLs, protection against penetration, avalanche and stampede, and rate limiting with sorted sets.
+- **Kafka:** an append-only log split into partitions; ordering is per partition; commit offsets after processing; failed messages go to a dead letter queue.
+- **Prove it** with three small labs and the before-and-after numbers.
+- This post supports our pillar [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/) and rewrites parts 7 to 10 of our earlier IT career guide.
+
+<ToolLink app="documents" tool="resume" label="Add measured database wins to your resume" />
+
+## How data questions are asked
+
+| Level | Typical question | What they look for |
+| --- | --- | --- |
+| Fresher to 2 years | "What is an index? Why not index every column?" | Basics and trade-offs |
+| 2 to 5 years | "This query takes 4 seconds. Walk me through fixing it." | A method: measure, plan, index, verify |
+| 5+ years | "Design storage for 50 million orders a month." | Partitioning, replication, caching, consistency |
+| Any level | "Tell me about a production data incident you handled." | Ownership and calm debugging |
+
+Answer with a method, not a list of buzzwords. "I would run EXPLAIN ANALYZE, look for a sequential scan on a large table, add a composite index matching the filter and sort, and compare the plan and the timing" beats "I would add indexes".
+
+## PostgreSQL
+
+### Index types
+
+| Index | Good for | Example |
+| --- | --- | --- |
+| B-tree (default) | Equality and range on sortable values | `WHERE created_at > now() - interval '7 days'` |
+| Hash | Equality only | Rarely better than B-tree |
+| GIN | Many values inside one column: JSONB, arrays, full-text search | `WHERE tags @> '{urgent}'` |
+| GiST | Geometric data, ranges, nearest-neighbour searches | Overlapping booking time ranges |
+| BRIN | Huge tables where values follow physical order | Append-only event logs by timestamp |
+
+Composite indexes follow the **leftmost prefix** rule: an index on `(customer_id, created_at)` helps queries that filter on `customer_id`, or on both, but not on `created_at` alone. Every index slows down writes and takes disk space, so index for real queries, not for every column.
+
+### Reading a query plan
+
+1. Run `EXPLAIN (ANALYZE, BUFFERS)` on the slow query with realistic data.
+2. Look for the node with the largest actual time.
+3. Check for a sequential scan on a large table, a big gap between estimated and actual rows (stale statistics; run `ANALYZE`), or a sort that spills to disk.
+4. Fix one thing: an index, a rewritten query, or fresher statistics.
+5. Run the plan again and record the before and after times.
+
+Other tools: `pg_stat_statements` to find the slowest queries overall, partial indexes for hot subsets (for example only `status = 'pending'`), and materialised views for expensive reports that can be a few minutes stale.
+
+### Transactions, isolation and MVCC
+
+PostgreSQL uses **MVCC** (multi-version concurrency control): an update writes a new row version and readers keep seeing the old version until they finish. Readers do not block writers. Old versions become dead rows, and **VACUUM** (usually autovacuum) cleans them up.
+
+| Isolation level | Prevents | Notes |
+| --- | --- | --- |
+| Read committed (default) | Dirty reads | Each statement sees data committed before it began |
+| Repeatable read | Non-repeatable reads, and in PostgreSQL also phantoms | Transaction sees one snapshot; may fail with a serialization error to retry |
+| Serializable | All anomalies | Safest; the app must retry failed transactions |
+
+Deadlocks happen when two transactions lock the same rows in different orders. Prevent them by always locking in a fixed order and keeping transactions short.
+
+### Connections
+
+Each PostgreSQL connection is a separate server process, so thousands of direct connections hurt. Use a pool in the app and, at scale, a pooler such as PgBouncer.
+
+### PostgreSQL questions with answers
+
+**UUID or serial key?** Serial or identity integers are small and fast but reveal counts and need a central sequence. UUIDs can be generated anywhere; time-ordered UUIDs (version 7) keep index inserts efficient.
+
+**JSON vs JSONB?** JSON stores the original text; JSONB stores a parsed binary form that is faster to query and can be indexed with GIN. Use JSONB unless you must keep the exact text.
+
+**What does VACUUM do?** It marks dead row versions as reusable space and, with ANALYZE, refreshes the planner's statistics. `VACUUM FULL` rewrites the table and locks it, so avoid it on busy tables.
+
+**How do you handle a table with a billion rows?** Partition it (often by time), keep indexes small, archive old partitions, and check that queries include the partition key.
+
+## MongoDB
+
+### Model around reads
+
+MongoDB stores **documents** (BSON, a binary form of JSON). The main design choice is whether to embed related data or reference it.
+
+| Embed when | Reference when |
+| --- | --- |
+| Data is read together (an order and its line items) | The related list grows without limit (all comments on a viral post) |
+| The child has no life of its own | The child is shared by many parents (a product in many orders) |
+| The total stays far below the document size limit | You need to update the child in one place |
+
+A single document can be at most **16 MB**. Unbounded arrays are the usual way teams hit it; the fix is to move the growing part into its own collection or use a bucket pattern (for example one document per user per day).
+
+### Compound indexes: the ESR rule
+
+Order the fields in a compound index as **Equality, then Sort, then Range**. For "completed orders of user X since 1 January, newest first", index `{ userId: 1, status: 1, createdAt: -1 }` style keys in that order: equality fields first, then the sort field, then the range filter. Check the result with `explain("executionStats")`: you want an index scan where `totalKeysExamined` is close to `nReturned`.
+
+### Aggregation, replication and sharding
+
+- The **aggregation pipeline** chains stages such as `$match`, `$group`, `$sort` and `$lookup`. Put `$match` first so it can use an index.
+- A **replica set** has one primary and several secondaries. **Write concern** `majority` waits until most members have the write, so it survives a primary failure.
+- **Sharding** splits a collection across servers by a shard key. A good key has many distinct values and spreads writes; a timestamp alone creates one hot shard.
+- The WiredTiger storage engine keeps a cache in memory. In containers, set memory limits and check the cache size, or the process may be killed for using too much memory.
+
+## Redis and caching
+
+### Why Redis is fast
+
+Redis keeps data in memory and executes commands one at a time on a main thread, so each command is atomic and there are no locks to manage. Newer versions use extra threads for network I/O, but command execution stays effectively single-threaded. One slow command (for example `KEYS *` on a large database) delays every client, so use `SCAN` instead.
+
+### Data structures to know
+
+| Structure | Use case |
+| --- | --- |
+| String | Cached JSON, counters with `INCR` |
+| Hash | A user profile with fields |
+| List | Simple queues |
+| Set | Unique visitors, tags |
+| Sorted set | Leaderboards, sliding-window rate limits, scheduled jobs |
+| Stream | Append-only event log with consumer groups |
+
+### Caching patterns
+
+| Pattern | How it works | Risk |
+| --- | --- | --- |
+| Cache-aside | App reads cache; on a miss reads the database and fills the cache | Stale data until TTL or invalidation |
+| Write-through | App writes cache and database together | Slower writes |
+| Write-behind | App writes cache; database is updated later | Data loss if the cache fails |
+
+### Three cache failure modes
+
+| Failure | What happens | Fix |
+| --- | --- | --- |
+| Penetration | Requests for keys that do not exist always hit the database | Cache "not found" briefly, or use a Bloom filter |
+| Avalanche | Many keys expire at the same moment | Add random jitter to TTLs |
+| Stampede (thundering herd) | One hot key expires and thousands of requests rebuild it at once | Let one request rebuild with a short lock; serve stale data to others |
+
+### Rate limiting with a sorted set
+
+A **sliding-window limiter** of 5 requests per 10 seconds per client:
+
+1. Key: `rate:<client-id>`.
+2. Remove entries older than now minus 10 seconds (`ZREMRANGEBYSCORE`).
+3. Count what is left (`ZCARD`).
+4. If the count is under 5, add the current request (`ZADD` with the timestamp as score) and allow it; otherwise return HTTP 429.
+5. Set a TTL on the key so idle clients disappear.
+
+Run steps 2 to 4 in one Lua script or transaction so two parallel requests cannot both slip through. A fixed window (`INCR` plus a TTL) is simpler but allows bursts at the window edge.
+
+### Distributed locks
+
+`SET key value NX PX 30000` creates a lock that expires. Release it only if the value still matches (a short Lua script), so you never delete someone else's lock. A single Redis node is a single point of failure, and even multi-node Redlock is debated for correctness; for work that must never run twice, also use a fencing token or a database constraint.
+
+## Kafka
+
+### The model
+
+Kafka is a distributed **append-only log**. A **topic** is split into **partitions**; each message in a partition has an **offset**. Producers choose the partition, usually by key, so all events for one order go to one partition and stay in order. **Ordering is guaranteed only within a partition.**
+
+```mermaid
+flowchart LR
+  P["Producer (key = orderId)"] --> T0["Partition 0"]
+  P --> T1["Partition 1"]
+  P --> T2["Partition 2"]
+  T0 --> C1["Consumer A"]
+  T1 --> C1
+  T2 --> C2["Consumer B"]
+  subgraph G["Consumer group: payments"]
+    C1
+    C2
+  end
+```
+
+In a **consumer group**, each partition is read by exactly one consumer at a time. More consumers than partitions means idle consumers, so the partition count caps parallelism.
+
+### Reliability settings
+
+| Setting | Meaning |
+| --- | --- |
+| `acks=all` | Leader waits for all in-sync replicas before confirming a write |
+| Replication factor 3, `min.insync.replicas=2` | Survives one broker failure without losing confirmed writes |
+| Idempotent producer | Retries do not create duplicates within a partition |
+| Manual offset commit after processing | A crash means the message is processed again, not lost |
+
+Kafka gives **at-least-once** delivery by default, so consumers must be **idempotent**: processing the same payment event twice must not charge twice. Store a processed-event ID or use a unique constraint.
+
+Recent Kafka versions run without ZooKeeper, using the built-in **KRaft** consensus for cluster metadata; Kafka 4.0 removed ZooKeeper mode entirely.
+
+### Dead letter queues
+
+When a message cannot be processed:
+
+1. **Transient error** (database timeout): retry with backoff, a few times.
+2. **Permanent error** (corrupt payload, failed validation): write it to a dead letter topic with the error reason, original topic, partition and offset, then continue.
+3. Alert on the dead letter topic and replay messages after the fix.
+
+### Kafka questions with answers
+
+**Kafka vs RabbitMQ?** RabbitMQ is a message broker that routes messages and deletes them after acknowledgement. Kafka keeps a durable log for a retention period, so many consumer groups can read the same data independently and replay history.
+
+**Why are auto-commits risky?** Offsets can be committed before processing finishes; if the consumer crashes, those messages are skipped. Commit after successful processing.
+
+**What causes a consumer group rebalance?** A consumer joining, leaving or missing heartbeats, or slow processing beyond the poll interval. Long rebalances pause consumption; keep processing per poll short.
+
+**How do you choose the number of partitions?** From the target throughput divided by what one consumer can handle, with room to grow. Adding partitions later changes which partition a key maps to.
+
+## Three portfolio labs
+
+| Lab | What you build | Numbers to report |
+| --- | --- | --- |
+| Index tuning | Seed 100,000 orders in PostgreSQL or MongoDB; write a "top 5 customers by revenue" query; add the right compound index | Query time and keys examined, before and after |
+| Rate limiter | A sliding-window limiter in Redis in front of a small API | The 6th request in 10 seconds gets 429 under a concurrent load test |
+| Event pipeline | A Kafka producer of 1,000 payment events, a consumer, and a dead letter topic | Corrupt events land in the dead letter topic; no event is lost on a consumer restart |
+
+Run everything locally with Docker Compose so a reviewer can start it in one command. Read [DevOps and platform engineering skills](/blog/devops-platform-engineer-skills-docker-kubernetes-cicd/) for container basics.
+
+## Common mistakes
+
+- Saying "NoSQL scales better" without naming the access pattern.
+- Adding indexes without checking the plan afterwards.
+- Caching without a TTL or an invalidation plan.
+- Assuming Kafka delivers exactly once to your database without idempotent consumers.
+- Using a Redis lock as if it were a database transaction.
+
+## Related reading
+
+- [Backend interview questions on Git, Python and Node.js](/blog/backend-interview-questions-git-python-nodejs/)
+- [System design, microservices and API design](/blog/system-design-microservices-api-design-guide/)
+- [Tech interview prep: DSA, system design and behavioural rounds](/blog/tech-interview-prep-india-dsa-system-design/)
+- [Engineering levels and bands in India](/blog/engineering-levels-bands-india/)
+
+## Sources
+
+- PostgreSQL documentation: index types, transaction isolation and using EXPLAIN.
+- MongoDB manual: data modelling and limits (16 MB document size).
+- Redis documentation: data types.
+- Apache Kafka documentation: design, producer and consumer configuration, KRaft.

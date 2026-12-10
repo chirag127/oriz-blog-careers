@@ -114,107 +114,107 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-02-git-github.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-02-git-github/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "backend-interview-questions-git-python-nodejs",
+    "status": "merged",
+    "note": "Git workflows, PR habits and Git interview Q&A rewritten in plain English with the Pro Git book as source. Full tutorial depth can be expanded later in the tech hub (developer-and-web/git-and-github)."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-03-developer-toolkit.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-03-developer-toolkit/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "backend-interview-questions-git-python-nodejs",
+    "status": "merged",
+    "note": "WSL2, terminal, editor and Docker setup folded into the developer setup section. Enterprise-account course links dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-04-python-mastery.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-04-python-mastery/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "backend-interview-questions-git-python-nodejs",
+    "status": "merged",
+    "note": "Python data model, decorators, generators, context managers, typing and interview Q&A rewritten; GIL answer updated for the Python 3.13 free-threaded build."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-05-async-python-fastapi.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-05-async-python-fastapi/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "backend-interview-questions-git-python-nodejs",
+    "status": "merged",
+    "note": "asyncio, TaskGroup, semaphores and FastAPI rewritten with Q&A. Unsourced salary-impact claims dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-06-typescript-nodejs.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-06-typescript-nodejs/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "backend-interview-questions-git-python-nodejs",
+    "status": "merged",
+    "note": "Node.js event loop, streams, workers and TypeScript essentials rewritten with Q&A. Unsourced salary-impact claims dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-07-postgresql.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-07-postgresql/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "database-caching-kafka-interview-questions",
+    "status": "merged",
+    "note": "Index types, EXPLAIN method, isolation levels, MVCC and pooling rewritten with PostgreSQL docs as source."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-08-mongodb.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-08-mongodb/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "database-caching-kafka-interview-questions",
+    "status": "merged",
+    "note": "Embed vs reference, ESR rule, 16 MB limit, replica sets and sharding rewritten; lab kept. Employer-specific paid resource list dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-09-redis-caching.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-09-redis-caching/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "database-caching-kafka-interview-questions",
+    "status": "merged",
+    "note": "Caching patterns, penetration/avalanche/stampede, sorted-set rate limiter and lock caveats rewritten; lab kept."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-10-kafka.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-10-kafka/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "database-caching-kafka-interview-questions",
+    "status": "merged",
+    "note": "Partitions, consumer groups, acks, offsets, KRaft and DLQ rewritten; lab kept."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-11-system-design.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-11-system-design/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "system-design-microservices-api-design-guide",
+    "status": "merged",
+    "note": "Scaling, L4/L7, CDN, CAP, consistent hashing with virtual nodes rewritten; simulator lab kept. Paid resource directory dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-12-microservices.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-12-microservices/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "system-design-microservices-api-design-guide",
+    "status": "merged",
+    "note": "Bounded contexts, gRPC vs REST, sagas, outbox and circuit breakers rewritten; lab kept."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-13-api-design.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-13-api-design/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "system-design-microservices-api-design-guide",
+    "status": "merged",
+    "note": "REST vs GraphQL, versioning and idempotency keys rewritten; idempotency lab kept."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-14-docker.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-14-docker/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "devops-platform-engineer-skills-docker-kubernetes-cicd",
+    "status": "merged",
+    "note": "Containers vs VMs, multi-stage builds, image checklist and Q&A rewritten; lab kept."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-15-kubernetes.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-15-kubernetes/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "devops-platform-engineer-skills-docker-kubernetes-cicd",
+    "status": "merged",
+    "note": "Control plane, core objects, scale walkthrough and HPA rewritten; lab kept."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-16-serverless.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-16-serverless/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "devops-platform-engineer-skills-docker-kubernetes-cicd",
+    "status": "merged",
+    "note": "Lambda micro-VMs vs edge isolates, cold starts and edge storage rewritten; edge lab kept. Unverified latency targets dropped."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-17-genai.mdx",
@@ -226,16 +226,16 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-17-terraform.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-17-terraform/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "devops-platform-engineer-skills-docker-kubernetes-cicd",
+    "status": "merged",
+    "note": "State, locking, modules, drift and import rewritten; S3 lock file noted alongside the older DynamoDB lock."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-18-observability.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-18-observability/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "devops-platform-engineer-skills-docker-kubernetes-cicd",
+    "status": "merged",
+    "note": "Metrics, logs, traces, OpenTelemetry and the Prometheus/Grafana/Loki/Tempo stack rewritten; lab kept."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-18-rag.mdx",
@@ -254,23 +254,23 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-19-cicd.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-19-cicd/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "devops-platform-engineer-skills-docker-kubernetes-cicd",
+    "status": "merged",
+    "note": "Pipeline shape, caching, matrix, reusable workflows vs composite actions, OIDC and rollout strategies rewritten."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-20-frontend.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-20-frontend/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "frontend-security-testing-interview-questions",
+    "status": "merged",
+    "note": "Rendering modes, islands, state and data fetching, Web Vitals and Pagefind rewritten with Q&A."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-20-security.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-20-security/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "frontend-security-testing-interview-questions",
+    "status": "merged",
+    "note": "OWASP themes, HS256 vs RS256, PKCE, CSRF, CORS and CSP rewritten with primary sources (OWASP, RFC 7636, MDN)."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-21-genai-fundamentals.mdx",
@@ -282,9 +282,9 @@
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-21-testing.mdx",
     "old_url_guess": "https://blog.oriz.in/blog/it-career-guide/part-21-testing/",
-    "new_slug": null,
-    "status": "pending",
-    "note": "Technical tutorial; candidate for the tech hub (developer-and-web). Careers keeps only a link."
+    "new_slug": "frontend-security-testing-interview-questions",
+    "status": "merged",
+    "note": "Test pyramid, TDD, doubles, pytest fixture scopes and Playwright rewritten; checkout lab kept."
   },
   {
     "old_path": "oriz-site/content/blog/it-career-guide/part-22-dsa.mdx",

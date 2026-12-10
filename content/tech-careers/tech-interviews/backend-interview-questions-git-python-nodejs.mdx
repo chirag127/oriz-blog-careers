@@ -1,0 +1,317 @@
+---
+title: "Backend interview questions on Git, Python, async Python, Node.js and TypeScript, with answers"
+description: "The language and tooling questions Indian product companies, GCCs and startups ask backend engineers in 2026: Git internals and workflows, Python decorators, generators and the GIL, asyncio and FastAPI, the Node.js event loop and TypeScript types, plus a developer setup and one portfolio project that ties it together."
+slug: backend-interview-questions-git-python-nodejs
+hub: careers
+category: tech-careers
+subcategory: tech-interviews
+tags: [tech-interviews, backend, git, python, asyncio, fastapi, nodejs, typescript, developer-setup, india]
+type: supporting
+tldr: "Backend interviews in India usually include a resume deep-dive where the interviewer probes the languages and tools you list. Expect Git questions (merge vs rebase, undoing commits, conflicts), Python questions (mutability, decorators, generators, context managers, the GIL), async questions (event loop, blocking calls, gather and semaphores) and Node.js and TypeScript questions (event loop phases, microtasks, streams, unknown vs any, generics). Learn the mental model behind each answer, keep one small public project that uses all of it, and never list a tool you cannot explain."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://git-scm.com/book/en/v2
+  - https://docs.python.org/3/library/asyncio.html
+  - https://docs.python.org/3/glossary.html
+  - https://fastapi.tiangolo.com/
+  - https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
+  - https://www.typescriptlang.org/docs/handbook/intro.html
+  - https://learn.microsoft.com/en-us/windows/wsl/
+---
+
+## In short
+
+- **The resume round is a language round.** If your resume says Python, FastAPI, Node.js or TypeScript, expect 20 to 30 minutes of questions on each.
+- **Git is tested everywhere,** from services firms to product companies: merge vs rebase, undoing work and resolving conflicts.
+- **Python questions** focus on the data model: mutability, decorators, generators, context managers, type hints and the GIL.
+- **Async questions** test whether you know what blocks the event loop and how to limit concurrency.
+- **Node.js and TypeScript questions** focus on the event loop, microtasks, streams and the type system.
+- **One small public project** that uses all of these is the best proof. A plan is at the end.
+- This post supports our pillar [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/) and rewrites parts 2 to 6 of our earlier IT career guide.
+
+<ToolLink app="documents" tool="resume" label="List only the tools you can explain on your resume" />
+
+## Where these questions come up
+
+| Round | What they ask | How deep |
+| --- | --- | --- |
+| Recruiter or online test | Multiple-choice questions on language basics | Shallow |
+| Resume deep-dive | "You wrote FastAPI. How does dependency injection work there?" | Medium to deep |
+| Coding round | Clean code in your chosen language, idioms, complexity | Medium |
+| Machine coding (startups) | Build a small service in 90 minutes with tests | Deep, practical |
+| System design (mid-level and above) | Async processing, queues, caching | Concept level |
+
+The rule that matters most: **every tool on your resume is an invitation to be questioned.** If you list ten languages, interviewers pick the one you know least. Read [ATS resume and portfolio overhaul](/blog/ats-resume-portfolio-overhaul-india/).
+
+## A developer setup interviewers assume
+
+Interviewers do not grade your setup, but a clean one makes machine-coding rounds and take-home tasks faster.
+
+| Piece | Recommended choice | Why |
+| --- | --- | --- |
+| Operating system | Linux, macOS, or Windows with WSL2 | Most servers run Linux; WSL2 gives a real Linux kernel on Windows |
+| Terminal | Windows Terminal or any modern terminal, with a shell you know (bash or zsh) | You will run commands in every round |
+| Editor | VS Code or a JetBrains IDE, with a linter and formatter on save | Saves time, fewer style mistakes |
+| Containers | Docker Desktop or Docker Engine | Run databases locally in one command |
+| Version manager | One per language (for example `pyenv` or `uv` for Python, `nvm` or `fnm` for Node) | Avoids "works on my machine" |
+| Session tool | `tmux` (optional) | Keeps long-running servers alive |
+
+On Windows, install WSL2 with `wsl --install` from an administrator terminal, keep your code inside the Linux file system (for example `~/code`), not under `/mnt/c`, because file access across the boundary is much slower. Microsoft's WSL documentation explains the setup.
+
+## Git: the mental model first
+
+Git stores **snapshots**, not differences. Each commit points to a tree (the files) and to its parent commits. A **branch** is just a movable pointer to a commit. `HEAD` points to the branch you are on.
+
+```mermaid
+flowchart LR
+  W["Working tree (your files)"] -->|git add| I["Index (staging area)"]
+  I -->|git commit| R["Local repository (commits)"]
+  R -->|git push| O["Remote (for example GitHub)"]
+  O -->|git fetch / git pull| R
+```
+
+### Branching strategies
+
+| Strategy | How it works | Best for |
+| --- | --- | --- |
+| GitHub flow | Short-lived feature branches, pull request, merge to `main`, deploy | Most web teams |
+| Trunk-based | Very small changes merged to `main` daily, feature flags hide unfinished work | Teams with strong CI |
+| Git flow | `develop`, `release`, `hotfix` and feature branches | Products with versioned releases |
+
+Use clear branch names such as `feat/payment-retry` or `fix/login-timeout`.
+
+### Pull requests that get approved
+
+- One change per pull request; under about 400 changed lines where possible.
+- A description with what changed, why, and how it was tested.
+- Link the issue or ticket.
+- Self-review before asking others.
+- Respond to every review comment, even with "done".
+
+### Undo commands you must know
+
+| Situation | Command | Safe on shared branches? |
+| --- | --- | --- |
+| Unstage a file | `git restore --staged file` | Yes |
+| Discard local edits to a file | `git restore file` | Yes (loses those edits) |
+| Undo last commit, keep changes | `git reset --soft HEAD~1` | Only before pushing |
+| Undo a pushed commit | `git revert <commit>` | Yes, creates a new commit |
+| Find a lost commit | `git reflog` | Yes |
+| Change the last commit message | `git commit --amend` | Only before pushing |
+
+### Git questions with answers
+
+**Merge vs rebase?** Merge joins two histories with a merge commit and keeps the true history. Rebase replays your commits on top of another branch, which gives a straight line but rewrites commit IDs. Rebase only your own unpushed or private branches; never rebase a shared branch others have pulled.
+
+**How do you resolve a merge conflict?** Open the files Git marks, choose or combine the changes between the conflict markers, run the tests, `git add` the files and finish with `git commit` (or `git rebase --continue`).
+
+**What is a detached HEAD?** You checked out a commit, not a branch. New commits there are not on any branch; create one with `git switch -c new-branch` to keep them.
+
+**What does `.gitignore` do?** It tells Git not to track matching files, such as `node_modules`, build output and `.env`. It does not remove files that are already tracked; use `git rm --cached` for that.
+
+**What is interactive rebase used for?** Cleaning up local commits before a pull request: squash, reorder, reword or drop commits.
+
+**How do you keep secrets out of Git?** Use environment variables or a secret manager, add `.env` to `.gitignore`, and run a secret scanner in CI. If a secret was pushed, rotate it first; deleting the commit is not enough because clones and forks keep it.
+
+## Python: what interviewers probe
+
+### The core ideas
+
+- **Everything is an object,** and names are references to objects. Assignment never copies.
+- **Mutable vs immutable:** lists, dicts and sets are mutable; ints, strings and tuples are immutable. A mutable default argument is shared across calls, which is a classic bug.
+- **Decorators** are functions that take a function and return a new one. They add logging, retries, caching or auth checks without changing the function body. Use `functools.wraps` to keep the original name and docstring.
+- **Generators** produce values lazily with `yield`. They let you process a 10 GB file line by line with almost no memory.
+- **Context managers** (`with` blocks) guarantee clean-up such as closing files, releasing locks or committing transactions, even when an exception is raised.
+- **Type hints** do not change runtime behaviour, but tools like mypy or pyright catch bugs before you run the code. `Protocol` gives structural typing ("anything with a `read()` method").
+- **Packaging:** one `pyproject.toml` per project, a virtual environment per project, and pinned dependencies in a lock file.
+
+```python
+import functools
+import time
+
+def retry(times: int):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except ConnectionError:
+                    if attempt == times:
+                        raise
+                    time.sleep(2 ** attempt)
+        return wrapper
+    return decorator
+```
+
+### Python questions with answers
+
+**List vs tuple?** Lists are mutable; tuples are immutable and can be dictionary keys if their items are hashable. Use tuples for fixed records.
+
+**What is the GIL?** The Global Interpreter Lock in CPython lets only one thread run Python bytecode at a time. Threads still help for I/O-bound work, because the lock is released while waiting. For CPU-bound work use `multiprocessing`, native extensions or vectorised libraries. Python 3.13 added an optional free-threaded build without the GIL; check whether your libraries support it before relying on it.
+
+**What do `*args` and `**kwargs` do?** They collect extra positional arguments into a tuple and extra keyword arguments into a dict. They also unpack sequences and dicts at the call site.
+
+**What is a closure?** An inner function that remembers variables from the enclosing function after that function has returned. Decorators depend on closures.
+
+**`__str__` vs `__repr__`?** `__str__` is for readable output to users; `__repr__` is an unambiguous developer view, ideally one that could recreate the object.
+
+**Shallow vs deep copy?** A shallow copy copies the outer container but shares nested objects; `copy.deepcopy` copies everything recursively.
+
+**How do you find a slow function?** Measure first with `cProfile` or a sampling profiler such as py-spy, then optimise the hot spot.
+
+## Async Python and FastAPI
+
+### How asyncio works
+
+An **event loop** runs many **coroutines** on one thread. A coroutine pauses at each `await` while it waits for I/O, and the loop runs another coroutine in the meantime. This gives high concurrency for network-bound work such as calling APIs or databases.
+
+```mermaid
+sequenceDiagram
+  participant L as Event loop
+  participant A as Coroutine A
+  participant B as Coroutine B
+  L->>A: run
+  A-->>L: await network (paused)
+  L->>B: run
+  B-->>L: await database (paused)
+  L->>A: network reply ready, resume
+  L->>B: database reply ready, resume
+```
+
+The golden rule: **never block the loop.** A call like `time.sleep(5)`, a synchronous HTTP library or heavy CPU work inside an `async def` stalls every request on that worker. Use async libraries, or move blocking work to a thread with `asyncio.to_thread` or to a process pool.
+
+### Concurrency tools
+
+| Tool | Use it for |
+| --- | --- |
+| `asyncio.gather` | Run several awaitables at once and collect results |
+| `asyncio.TaskGroup` (Python 3.11+) | Structured concurrency: if one task fails, the others are cancelled |
+| `asyncio.Semaphore` | Limit concurrency, for example at most 10 calls to a partner API |
+| `asyncio.Lock` | Protect shared state between coroutines |
+| `asyncio.wait_for` / `asyncio.timeout` | Put a deadline on slow calls |
+
+### FastAPI in one screen
+
+- Routes are plain functions with type hints; FastAPI validates input with Pydantic models and generates an OpenAPI schema automatically.
+- **Dependency injection** (`Depends`) supplies database sessions, the current user or settings to each route, and makes them easy to replace in tests.
+- Use `async def` routes only when everything inside is async; otherwise plain `def` routes run in a thread pool, which is safer for blocking libraries.
+- Background tasks suit small follow-up jobs such as sending an email; use a real queue for anything that must not be lost.
+- Reuse one HTTP client and one database connection pool for the whole app instead of creating them per request.
+
+### Async questions with answers
+
+**Threads vs asyncio?** Threads are scheduled by the operating system and can switch at any point; asyncio switches only at `await`, on one thread, which makes shared state easier to reason about and uses less memory per task.
+
+**What happens if you call a blocking function inside an async route?** All other requests on that worker wait until it returns. Latency jumps for everyone.
+
+**How do you handle errors from many tasks?** With `TaskGroup`, an exception cancels the sibling tasks and is raised as an exception group. With `gather(return_exceptions=True)`, errors come back as results you inspect.
+
+**How do you rate-limit outgoing calls?** Wrap each call in `async with semaphore:` and add timeouts and retries with backoff.
+
+## TypeScript and Node.js
+
+### The Node.js event loop
+
+Node runs your JavaScript on one main thread. Slow I/O is handed to the operating system or a small thread pool (libuv), and callbacks return through the event loop. The loop's phases, in order, are timers, pending callbacks, idle and prepare (internal), poll, check and close callbacks. Between each callback, Node drains the `process.nextTick` queue first and then the promise microtask queue.
+
+| API | When it runs |
+| --- | --- |
+| `process.nextTick(fn)` | Before any other queued work, right after the current operation |
+| `Promise.then` / `await` continuation | Microtask queue, after nextTick callbacks |
+| `setTimeout(fn, 0)` | Timers phase of a later loop turn |
+| `setImmediate(fn)` | Check phase, right after poll |
+
+### Other Node.js topics
+
+- **Streams** process data in chunks. Use `pipeline()` so errors and **backpressure** (a fast producer and a slow consumer) are handled for you.
+- **Worker threads** run CPU-heavy JavaScript in parallel inside one process; the **cluster** module or a process manager runs several processes to use all CPU cores for a web server.
+- **Frameworks:** Express is minimal and common; Fastify is faster with schema-based validation; NestJS adds modules, dependency injection and decorators for large teams.
+- **Modules:** CommonJS uses `require`; ES modules use `import`. New projects should use ES modules.
+
+### TypeScript essentials
+
+- **`unknown` vs `any`:** `any` turns type checks off; `unknown` forces you to narrow the type before use. Prefer `unknown` for external input.
+- **Narrowing:** `typeof`, `instanceof`, `in` checks and discriminated unions (a `kind` field) let the compiler know which shape you have.
+- **Generics** keep types connected, for example a function that returns the same type it receives.
+- **Utility types** such as `Partial`, `Pick`, `Omit`, `Record` and `ReturnType` avoid duplicate type definitions.
+- **Interface vs type alias:** both describe object shapes; interfaces can be merged and extended, type aliases can describe unions and mapped types.
+- **Runtime validation:** types vanish at runtime, so validate request bodies with a schema library at the edge of your service.
+
+```ts
+type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: string };
+
+function parseAge(input: unknown): Result<number> {
+  if (typeof input === "number" && Number.isInteger(input) && input >= 0) {
+    return { ok: true, value: input };
+  }
+  return { ok: false, error: "age must be a non-negative integer" };
+}
+```
+
+### Node.js and TypeScript questions with answers
+
+**`process.nextTick` vs `setImmediate`?** `nextTick` runs before the event loop continues, even before promise callbacks; `setImmediate` runs in the check phase of the loop. Recursive `nextTick` calls can starve I/O.
+
+**How do you handle errors in async code?** Use `try/catch` around `await`, an error-handling middleware in your framework, and a last-resort `unhandledRejection` handler that logs and exits so the process manager restarts cleanly.
+
+**Why is a CPU-heavy loop bad in Node?** It blocks the single main thread, so no other request is served until it finishes. Move it to a worker thread or another service.
+
+**What does `strict` mode do in `tsconfig.json`?** It turns on a family of checks, including strict null checks, so `undefined` and `null` must be handled explicitly.
+
+## One portfolio project that covers all of this
+
+Build a small **link-preview service** and keep it public:
+
+1. A FastAPI or Node.js (Fastify) API with one endpoint: `POST /previews` takes a list of URLs.
+2. Fetch the pages concurrently with a limit of 5 at a time (a semaphore), a 3-second timeout each and one retry.
+3. Return title and description for each, with clear errors for failures.
+4. Type everything (type hints or TypeScript strict mode) and validate input with a schema.
+5. Write tests for the parser and one integration test with a fake HTTP server.
+6. Use GitHub flow: issues, small pull requests and a CI check that runs lint and tests.
+7. A README with how to run it in one command and a short design section.
+
+This single repository answers most resume-round questions with your own code.
+
+## A 6-week revision plan
+
+| Week | Focus | Output |
+| --- | --- | --- |
+| 1 | Git internals, undo commands, PR habits | Clean history on your project |
+| 2 | Python data model, decorators, generators | 10 small exercises, notes |
+| 3 | Async Python and FastAPI | Project endpoint with semaphore and timeouts |
+| 4 | Node.js event loop, streams | Same endpoint in Node or a streaming file processor |
+| 5 | TypeScript types and runtime validation | Strict mode on, no `any` |
+| 6 | Mock resume round with a friend | List of weak answers, fixed |
+
+## Common mistakes
+
+- Listing tools you used once in a tutorial.
+- Saying "rebase is better" without explaining when it is dangerous.
+- Using `async def` everywhere and then calling blocking libraries inside.
+- Memorising event loop phases without being able to explain a real bug they cause.
+- Committing `.env` files or keys to a public repository.
+
+## Related reading
+
+- [Tech interview prep: DSA, system design and behavioural rounds](/blog/tech-interview-prep-india-dsa-system-design/)
+- [Database, caching and Kafka interview questions](/blog/database-caching-kafka-interview-questions/)
+- [System design, microservices and API design](/blog/system-design-microservices-api-design-guide/)
+- [Upskilling for software engineers](/blog/upskilling-courses-books-engineers-india/)
+- [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/)
+
+## Sources
+
+- Pro Git book (git-scm.com), chapters on Git basics, branching and rewriting history.
+- Python documentation: asyncio library reference and glossary.
+- FastAPI documentation.
+- Node.js documentation: the event loop, timers and `process.nextTick`.
+- TypeScript Handbook.
+- Microsoft WSL documentation.

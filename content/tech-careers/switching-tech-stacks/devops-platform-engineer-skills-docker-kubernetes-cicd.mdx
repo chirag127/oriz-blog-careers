@@ -1,0 +1,287 @@
+---
+title: "DevOps and platform engineering skills: Docker, Kubernetes, serverless, Terraform, CI/CD and observability"
+description: "What a backend or support engineer in India needs to move into DevOps, SRE or platform engineering roles in 2026: containers and multi-stage Docker builds, Kubernetes basics and autoscaling, serverless and edge functions, Terraform and state, GitHub Actions with OIDC, and logs, metrics and traces with OpenTelemetry. With interview questions, labs and a 16-week plan."
+slug: devops-platform-engineer-skills-docker-kubernetes-cicd
+hub: careers
+category: tech-careers
+subcategory: switching-tech-stacks
+tags: [devops, platform-engineering, sre, docker, kubernetes, serverless, terraform, ci-cd, github-actions, observability, opentelemetry, india]
+type: supporting
+tldr: "DevOps and platform roles reward people who can ship and run software safely, not people who know every tool. Learn in this order: Linux and networking basics, Docker with small multi-stage images running as non-root, Kubernetes objects (Deployments, Services, Ingress, ConfigMaps, Secrets, autoscaling), one CI/CD system with short-lived cloud credentials (OIDC), Terraform with remote state and locking, and observability with metrics, logs and traces through OpenTelemetry. Serverless and edge platforms are worth one project. Prove each skill with a small public lab and the numbers it produced."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://docs.docker.com/build/building/multi-stage/
+  - https://kubernetes.io/docs/concepts/
+  - https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
+  - https://developer.hashicorp.com/terraform/language/state
+  - https://opentofu.org/docs/
+  - https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect
+  - https://opentelemetry.io/docs/
+  - https://prometheus.io/docs/introduction/overview/
+  - https://developers.cloudflare.com/workers/
+  - https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+---
+
+## In short
+
+- **DevOps, SRE and platform engineering** are about shipping and running software reliably. Tools change; the ideas (automation, small safe changes, measurement) do not.
+- **Order matters:** Linux and networking, then Docker, then Kubernetes, CI/CD, infrastructure as code, and observability.
+- **Docker:** small multi-stage images, non-root users, no secrets in layers.
+- **Kubernetes:** know the core objects, resource requests and limits, health probes and autoscaling.
+- **CI/CD:** one system well (for example GitHub Actions), with caching, reusable workflows and OIDC instead of stored cloud keys.
+- **Terraform or OpenTofu:** modules, remote state with locking, and drift checks.
+- **Observability:** metrics, logs and traces, joined by trace IDs, collected with OpenTelemetry.
+- This post supports our pillar [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/) and rewrites parts 14 to 19 of our earlier IT career guide.
+
+<ToolLink app="documents" tool="resume" label="Turn your automation work into resume bullets" />
+
+## The roles and how they differ
+
+| Role | Main job | Typical background |
+| --- | --- | --- |
+| DevOps engineer | Build pipelines, automate deployments and environments | Developers, build and release engineers |
+| Site reliability engineer (SRE) | Keep production reliable: SLOs, on-call, incident response, capacity | Developers and operations engineers who code |
+| Platform engineer | Build the internal platform other teams deploy on: templates, golden paths, self-service | Senior DevOps or backend engineers |
+| Cloud engineer | Design and run cloud accounts, networking and security | System administrators, network engineers |
+
+In India, many people move into these roles from application support, infrastructure support at IT services firms, or backend development. Production support experience counts: you already know incidents, logs and runbooks. Read [Career switch plan](/blog/career-switch-india-plan/) for how to plan the move and [Services vs product vs GCC](/blog/services-vs-product-vs-gcc-india/) for where these roles sit.
+
+## Foundations first
+
+Before any tool, be comfortable with:
+
+- **Linux:** processes, file permissions, systemd services, package managers, reading logs.
+- **Networking:** DNS, TCP vs UDP, ports, HTTP and TLS, load balancers, private vs public subnets.
+- **Scripting:** one shell (bash) and one language (Python or Go) to automate tasks.
+- **Git:** branches, pull requests and reverting safely. See [Backend interview questions on Git, Python and Node.js](/blog/backend-interview-questions-git-python-nodejs/).
+
+## Docker and containers
+
+### Containers vs virtual machines
+
+A **virtual machine** runs a full guest operating system on a hypervisor. A **container** shares the host's Linux kernel and isolates processes with **namespaces** (what a process can see: its own process IDs, network and file system) and **cgroups** (how much CPU and memory it can use). Containers start in milliseconds and are much smaller, but share the kernel, so isolation is weaker than a VM.
+
+### Multi-stage builds
+
+A naive Node.js image built from a full base image with all dev dependencies can exceed 1 GB. A **multi-stage build** compiles in one stage and copies only the output into a small runtime stage.
+
+```dockerfile
+# Stage 1: build
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+# Stage 2: run
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3000
+CMD ["node", "dist/server.js"]
+```
+
+### Image checklist
+
+- Copy dependency files and install before copying source, so the install layer is cached.
+- Use small bases (Alpine or distroless) and pin versions.
+- Run as a non-root user (`USER`).
+- Add a `.dockerignore` for `node_modules`, `.git` and `.env`.
+- Never bake secrets into an image; pass them at runtime.
+- Scan images for known vulnerabilities in CI.
+
+**Docker Compose** runs several containers (app, database, cache) from one file for local development. Use **volumes** for data that must survive a container restart.
+
+### Docker questions with answers
+
+**CMD vs ENTRYPOINT?** `ENTRYPOINT` sets the executable that always runs; `CMD` gives default arguments, which `docker run` arguments replace. A common pattern is `ENTRYPOINT ["node"]` with `CMD ["server.js"]`.
+
+**Why not run containers as root?** If an attacker escapes the app, root inside the container makes a container breakout and host damage much easier. Use a non-root user, drop capabilities and use read-only file systems where possible.
+
+## Kubernetes
+
+### The parts
+
+The **control plane** (API server, scheduler, controller manager and the etcd store) decides what should run. **Worker nodes** run the kubelet and the container runtime, and actually run your pods.
+
+| Object | Purpose |
+| --- | --- |
+| Pod | One or more containers that share a network and storage |
+| Deployment | Keeps N identical pods running and rolls out new versions |
+| Service | Stable internal address and load balancing across pods |
+| Ingress or Gateway | HTTP routing from outside the cluster to Services |
+| ConfigMap | Non-secret configuration |
+| Secret | Sensitive values; only base64-encoded by default, so enable encryption at rest and limit access |
+| HorizontalPodAutoscaler | Adds or removes pods based on CPU, memory or custom metrics |
+
+### What happens on `kubectl scale deployment api --replicas=5`
+
+1. `kubectl` sends the change to the API server, which stores the new desired state in etcd.
+2. The Deployment controller updates the ReplicaSet, which creates the missing pod objects.
+3. The scheduler picks a node for each new pod based on resources and rules.
+4. The kubelet on that node starts the containers, and the Service begins sending traffic once readiness probes pass.
+
+### Production basics
+
+- Set **resource requests and limits**. The autoscaler needs requests to calculate usage.
+- Add **liveness** and **readiness** probes.
+- Use **Helm** charts or Kustomize to template manifests per environment.
+- Use **namespaces** and role-based access control to separate teams.
+
+## Serverless and edge functions
+
+| Model | How it runs | Strengths | Watch out for |
+| --- | --- | --- | --- |
+| Function as a service (for example AWS Lambda) | Each function in a lightweight micro-VM, scaled per request | Pay per use, no servers, many event triggers | Cold starts, time limits, connection limits to databases |
+| Edge isolates (for example Cloudflare Workers) | Many scripts share one runtime process, each in its own V8 isolate | Very fast start, runs close to users | Limited CPU time per request, not every Node.js API is available |
+
+**Cold starts** happen when a function runs after being idle and the platform must start a fresh environment. Reduce them by keeping the package small, creating clients outside the handler so they are reused, and (on Lambda) using provisioned concurrency for latency-critical paths, which costs extra.
+
+Edge platforms usually offer storage too: key-value stores for fast global reads, SQLite-based databases and object storage. A good first project is a small URL shortener at the edge.
+
+## Infrastructure as code with Terraform or OpenTofu
+
+**Terraform** describes infrastructure in HCL files; `terraform plan` shows what will change and `terraform apply` makes the changes. **OpenTofu** is an open-source fork with largely the same language and workflow.
+
+### State
+
+The **state file** maps your code to real resources. It often contains sensitive values, so:
+
+- Store it remotely (for example an S3 bucket with encryption and restricted access, or another supported backend).
+- Turn on **state locking** so two people cannot apply at once. Recent Terraform versions support locking with an S3 lock file; older setups use a DynamoDB table.
+- Never commit `.tfstate` files to Git.
+
+### Good habits
+
+- Write small, reusable **modules** (for example a network module) and call them per environment.
+- Keep environments separate with directories or workspaces and separate state.
+- Run `plan` in CI on every pull request and `apply` only after review.
+- Detect **drift** (manual changes in the console) with scheduled plans.
+- Use `import` blocks to bring existing resources under code, and `moved` blocks when you rename them.
+
+## CI/CD with GitHub Actions
+
+### A pipeline shape that works
+
+```mermaid
+flowchart LR
+  A["Pull request"] --> B["Lint + type-check"]
+  B --> C["Unit tests (matrix)"]
+  C --> D["Build image"]
+  D --> E["Scan image"]
+  E --> F{"Merged to main?"}
+  F -- Yes --> G["Deploy to staging"]
+  G --> H["Smoke tests"]
+  H --> I["Deploy to production (approval or canary)"]
+```
+
+### Key features
+
+- **Caching** of dependencies to cut minutes off each run.
+- **Matrix builds** to test several versions or operating systems in parallel.
+- **Path filters** so a change to the docs does not rebuild every service in a monorepo.
+- **Reusable workflows** (whole workflows called from others, running as separate jobs) and **composite actions** (several steps packaged as one step inside the caller's job).
+- **OIDC:** the workflow gets a short-lived token from GitHub and exchanges it for temporary cloud credentials, so no long-lived cloud keys are stored as secrets.
+- **Environments** with required reviewers for production.
+
+### Deployment strategies
+
+| Strategy | How it works | When to use |
+| --- | --- | --- |
+| Rolling | Replace instances a few at a time | Default for most services |
+| Blue-green | Run the new version beside the old and switch traffic at once | Fast rollback needed |
+| Canary | Send a small share of traffic to the new version, watch metrics, then increase | High-traffic services |
+
+## Observability
+
+### Three signals
+
+| Signal | What it is | Good for |
+| --- | --- | --- |
+| Metrics | Numbers over time: request rate, errors, latency, CPU | Dashboards and alerts; cheap to store |
+| Logs | Timestamped event records, ideally structured JSON | Detail on what happened in one request |
+| Traces | The path of one request across services, made of spans | Finding which service or call is slow |
+
+**OpenTelemetry** gives one set of SDKs and a Collector to produce all three and send them to any back end. Context propagation passes a trace ID in a standard HTTP header (`traceparent`, from the W3C Trace Context standard), so logs and spans from different services can be joined. A common open-source stack is **Prometheus** for metrics (it pulls metrics from targets on a schedule), **Grafana** for dashboards, **Loki** for logs and **Tempo** or **Jaeger** for traces. Continuous profiling (for example Grafana Pyroscope) is a fourth signal for finding CPU and memory hot spots.
+
+### Alerts that help
+
+- Alert on user-facing symptoms (error rate, latency against a service level objective), not on every CPU spike.
+- Use the **RED** method for services (rate, errors, duration) and **USE** for resources (utilisation, saturation, errors).
+- Every alert needs a runbook link and an owner.
+
+## Interview questions with answers
+
+**Logs, metrics and traces: when do you use each?** Metrics tell you something is wrong and when; traces tell you where in the request path; logs tell you exactly what happened in that service.
+
+**Why is the Terraform state file sensitive?** It maps code to real resources and can store passwords and keys in plain text. Keep it in an encrypted remote backend with locking and limited access.
+
+**Ingress vs Service?** A Service gives pods a stable address and balances traffic inside the cluster. An Ingress (or the newer Gateway API) routes external HTTP traffic by host and path to Services.
+
+**How does OIDC make pipelines safer?** No long-lived keys are stored. Each run gets temporary credentials limited to one repository, branch or environment, and they expire in minutes.
+
+**What is a cold start, and how do you reduce it?** The delay when a serverless platform starts a new environment. Use small packages, reuse clients across invocations and keep critical functions warm where the platform supports it.
+
+## Six labs that prove the skills
+
+| Lab | What to build | Evidence |
+| --- | --- | --- |
+| Small image | Multi-stage Dockerfile for a TypeScript or Go API, non-root | Image size under about 120 MB; a scan report |
+| Autoscaling | Local Kubernetes (minikube or kind), Deployment, Service and HPA; a load generator | Screenshot or log of replicas scaling up and down |
+| Edge app | A URL shortener on an edge platform with a key-value store | Latency from two regions |
+| Infrastructure | Terraform modules for a network in two environments with remote state and locking | `plan` output in a pull request |
+| Pipeline | GitHub Actions with lint, tests, image build, scan and deploy via OIDC | A green run and the workflow file |
+| Observability | An instrumented API sending metrics, logs and traces through the OpenTelemetry Collector | A Grafana dashboard and one trace of a slow request |
+
+Use free tiers and local tools; set billing alerts on any cloud account before you start, and delete resources after each lab.
+
+## A 16-week plan for working engineers
+
+| Weeks | Focus |
+| --- | --- |
+| 1 to 2 | Linux, networking and bash refresher |
+| 3 to 4 | Docker and Compose; small-image lab |
+| 5 to 8 | Kubernetes core objects, probes, Helm; autoscaling lab |
+| 9 to 10 | GitHub Actions and OIDC; pipeline lab |
+| 11 to 12 | Terraform or OpenTofu; infrastructure lab |
+| 13 to 14 | Observability; instrumented API lab |
+| 15 | Serverless or edge lab |
+| 16 | Resume, write-ups and mock interviews |
+
+<Chart type="bar" title="Suggested hours over 16 weeks (8 hrs/week)" data={[{"area":"Linux + networking","hours":16},{"area":"Docker","hours":16},{"area":"Kubernetes","hours":32},{"area":"CI/CD","hours":16},{"area":"Terraform","hours":16},{"area":"Observability","hours":16},{"area":"Serverless + job prep","hours":16}]} x="area" y={["hours"]} />
+
+Certifications such as the Kubernetes administrator exam or a cloud associate exam can help you pass resume filters, especially at services firms, but labs and real incidents matter more in interviews.
+
+## Common mistakes
+
+- Learning Kubernetes before Linux and networking.
+- Copying YAML from tutorials without setting resource requests or probes.
+- Storing cloud keys as repository secrets when OIDC is available.
+- Leaving cloud lab resources running and getting a bill.
+- Building dashboards nobody looks at instead of a few good alerts.
+
+## Related reading
+
+- [System design, microservices and API design](/blog/system-design-microservices-api-design-guide/)
+- [Database, caching and Kafka interview questions](/blog/database-caching-kafka-interview-questions/)
+- [Career switch plan](/blog/career-switch-india-plan/)
+- [Upskilling for software engineers](/blog/upskilling-courses-books-engineers-india/)
+- [Engineering levels and bands in India](/blog/engineering-levels-bands-india/)
+
+## Sources
+
+- Docker documentation: multi-stage builds.
+- Kubernetes documentation: concepts and horizontal pod autoscaling.
+- HashiCorp Terraform documentation: state; OpenTofu documentation.
+- GitHub documentation: security hardening with OpenID Connect.
+- OpenTelemetry documentation; Prometheus overview.
+- Cloudflare Workers documentation; AWS Lambda developer guide.

@@ -1,0 +1,193 @@
+---
+title: "Frontend, web security and testing interview questions: rendering, state, OWASP, JWT, CSRF and the test pyramid"
+description: "What Indian product companies, GCCs and startups ask full-stack and frontend engineers in 2026: static vs server rendering, islands and hydration, state and data fetching, Core Web Vitals and search; OWASP risks, JWT signing, OAuth with PKCE, CSRF, CORS and CSP; and the test pyramid, TDD, mocks vs stubs, pytest fixtures and Playwright. With answers and three labs."
+slug: frontend-security-testing-interview-questions
+hub: careers
+category: tech-careers
+subcategory: tech-interviews
+tags: [tech-interviews, frontend, react, web-performance, web-security, owasp, jwt, csrf, testing, tdd, playwright, india]
+type: supporting
+tldr: "Full-stack interviews test three things beyond coding: how pages are rendered and kept fast, how the app is kept secure, and how you prove it works. For rendering, know static generation, server rendering, client rendering and partial hydration (islands), plus Core Web Vitals. For security, know the OWASP Top 10 themes, why asymmetric JWT signing suits many services, why public clients use OAuth with PKCE, and how CSRF tokens, SameSite cookies, CORS and a Content Security Policy each help. For testing, know the test pyramid, the TDD loop, the difference between mocks and stubs, and why modern browser tools such as Playwright are less flaky."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://web.dev/articles/vitals
+  - https://docs.astro.build/en/concepts/islands/
+  - https://tanstack.com/query/latest/docs/framework/react/overview
+  - https://pagefind.app/
+  - https://owasp.org/www-project-top-ten/
+  - https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+  - https://www.rfc-editor.org/rfc/rfc7636
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+  - https://docs.pytest.org/en/stable/how-to/fixtures.html
+  - https://playwright.dev/docs/intro
+---
+
+## In short
+
+- **Rendering:** static generation for content, server rendering for personalised pages, client rendering for app-like screens, and islands to send JavaScript only where it is needed.
+- **Performance:** Core Web Vitals (loading, responsiveness and layout stability) are the shared language. Less JavaScript is the most reliable fix.
+- **State:** keep server data in a data-fetching cache (for example TanStack Query or SWR) and only true UI state in a store.
+- **Security:** know the OWASP Top 10 themes, JWT signing choices, OAuth with PKCE, CSRF defences, CORS and Content Security Policy.
+- **Testing:** many fast unit tests, fewer integration tests, a handful of end-to-end tests; write the failing test first when fixing bugs.
+- This post supports our pillar [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/) and rewrites parts 20 and 21 of our earlier IT career guide (frontend, security and testing).
+
+<ToolLink app="documents" tool="resume" label="Show a tested, secure project on your resume" />
+
+## Frontend: rendering choices
+
+| Approach | HTML is built | Best for | Trade-off |
+| --- | --- | --- | --- |
+| Static site generation (SSG) | At build time | Blogs, docs, marketing pages | Rebuild to change content |
+| Server-side rendering (SSR) | On each request | Personalised or fast-changing pages | Server cost and latency per request |
+| Incremental or on-demand regeneration | At build, refreshed later | Large catalogues | Framework-specific behaviour |
+| Client-side rendering (CSR) | In the browser | Dashboards behind login | Slow first load, weaker search indexing |
+
+**Hydration** is when the browser downloads JavaScript and attaches event handlers to server-rendered HTML. Full-page hydration of a mostly static page wastes time. **Islands architecture** (used by Astro, among others) renders the page as static HTML and hydrates only the interactive parts, such as a search box or a chart. React Server Components follow a related idea: components that need no interactivity never ship their code to the browser.
+
+### Styling
+
+Utility-first CSS such as Tailwind keeps styles next to markup and removes unused classes at build time. Use CSS variables for themes (light and dark), and keep a small set of design tokens for colours, spacing and type sizes.
+
+### State and data fetching
+
+| Kind of state | Where it belongs |
+| --- | --- |
+| Data from the server (lists, profiles) | A query cache: TanStack Query or SWR handle caching, refetching and stale data |
+| URL state (filters, page number) | The URL query string, so links can be shared |
+| Global UI state (theme, open panel) | A small store: React context, Zustand or Nanostores |
+| Form state | A form library or local component state |
+
+Nanostores and similar tiny stores work well when several separate islands, possibly in different frameworks, must share a value, because they do not depend on one shared component tree.
+
+### Performance and search
+
+- **Core Web Vitals:** Largest Contentful Paint (loading), Interaction to Next Paint (responsiveness) and Cumulative Layout Shift (visual stability). Google's web.dev explains the thresholds.
+- Ship less JavaScript, lazy-load below-the-fold widgets, size images and reserve space for them.
+- Server-render or statically render content that must be found in search.
+- Static search indexes such as Pagefind build a search index at build time and load only the small index chunks a query needs, so a static site gets search without a server.
+
+### Frontend questions with answers
+
+**How do islands improve page speed?** Most of the page is plain HTML with no JavaScript cost; only the interactive components download and run code, so the main thread is free sooner.
+
+**Why not put all data in a global store?** Server data needs caching, deduplication, refetching and invalidation. A query library does that; hand-written store code usually gets it wrong.
+
+**What causes layout shift and how do you fix it?** Images, ads or fonts loading without reserved space. Set width and height (or aspect ratio), reserve slots and use font-display settings.
+
+**Controlled vs uncontrolled inputs in React?** Controlled inputs keep the value in React state; uncontrolled inputs keep it in the DOM and read it when needed. Uncontrolled inputs re-render less in large forms.
+
+## Web security
+
+### OWASP Top 10 themes
+
+The OWASP Top 10 is the standard awareness list of web application risks. The 2021 edition lists broken access control, cryptographic failures, injection, insecure design, security misconfiguration, vulnerable and outdated components, identification and authentication failures, software and data integrity failures, security logging and monitoring failures, and server-side request forgery. OWASP has since published a newer edition that reorganises some categories, including more weight on software supply chain risks; check owasp.org for the current list before an interview [LIKELY].
+
+The **CIA triad** sums up the goals: confidentiality (only the right people see data), integrity (data is not changed wrongly) and availability (the service stays up).
+
+### Authentication and tokens
+
+| Topic | What to know |
+| --- | --- |
+| Passwords | Hash with a slow algorithm (Argon2id, bcrypt or scrypt) and a salt; never encrypt or store plain text |
+| Sessions vs JWTs | Server sessions are easy to revoke; JWTs are self-contained and need short expiry plus refresh tokens |
+| HS256 vs RS256 | HS256 uses one shared secret to sign and verify, so every verifier could also forge tokens. RS256 (or ES256) signs with a private key and verifies with a public key, which suits many services |
+| JWT checks | Verify signature, algorithm, issuer, audience and expiry; never accept `alg: none` |
+| OAuth 2.0 with PKCE | Public clients (single-page apps, mobile apps) cannot keep a secret. PKCE (RFC 7636) binds the authorisation code to a one-time secret the client created, so a stolen code is useless |
+| Passkeys | Phishing-resistant sign-in with public-key credentials; increasingly expected |
+
+### Browser defences
+
+| Defence | Stops | How |
+| --- | --- | --- |
+| CSRF tokens | Another site submitting a form or request using the user's cookies | A secret token in the form or header that the attacker's page cannot read. The double-submit cookie pattern compares a cookie value with a header or field value; OWASP recommends signing it |
+| SameSite cookies | Most cross-site cookie sending | `SameSite=Lax` or `Strict` on session cookies, plus `Secure` and `HttpOnly` |
+| CORS | Other origins reading your API responses in the browser | The server lists allowed origins; it is a relaxation of the same-origin policy, not a protection for the server itself |
+| Content Security Policy | Cross-site scripting (XSS) | A header that limits where scripts, styles and frames may load from; nonces or hashes for inline scripts |
+| Output encoding and sanitising | XSS | Encode data for its context; sanitise any user HTML with a vetted library |
+| Parameterised queries | SQL injection | Never build SQL by string concatenation |
+
+### Security questions with answers
+
+**How does a CSRF attack work?** A user is logged in to your site; a malicious page makes their browser send a request to your site, and the browser attaches the session cookie. Without a token or SameSite protection, the server cannot tell the request was forged.
+
+**Does CORS protect my API from attackers?** No. CORS controls what browsers let other origins read. Scripts, servers and tools like curl ignore it. Protect the API with authentication and authorisation.
+
+**Where should a single-page app keep tokens?** Prefer an HttpOnly, Secure, SameSite cookie set by your own back end (the "backend for frontend" pattern). Tokens in local storage can be stolen by any XSS bug.
+
+**What is broken access control?** A user can act outside their permissions, for example by changing an ID in the URL to read another user's order. Check ownership on every request on the server.
+
+## Testing
+
+### The pyramid
+
+```mermaid
+flowchart TB
+  E["End-to-end tests: few, slow, real browser"] --> I["Integration tests: some, real database or API"]
+  I --> U["Unit tests: many, fast, pure logic"]
+```
+
+Unit tests are cheap and precise; end-to-end tests catch wiring problems but are slow and can be flaky. Keep the base wide.
+
+### TDD in one loop
+
+1. **Red:** write one small failing test for the next behaviour.
+2. **Green:** write the simplest code that passes.
+3. **Refactor:** clean up while tests stay green.
+
+For bug fixes, always write the test that reproduces the bug first; it proves the fix and stops the bug coming back.
+
+### Test doubles
+
+| Double | What it does |
+| --- | --- |
+| Stub | Returns fixed answers so the code under test can run |
+| Mock | Records calls so the test can check how a dependency was used |
+| Fake | A working light version, such as an in-memory database |
+| Spy | Wraps a real object and records calls |
+
+Mock only what you own or what is slow or external (payment gateways, email). Over-mocking tests the mocks, not the code.
+
+### Tools to name
+
+- **pytest** fixtures supply set-up and tear-down. Scope controls reuse: `function` (default, fresh each test), `module`, `package` or `session` (once per run, for expensive set-up such as a test database).
+- **Mock leakage** happens when a patch from one test affects another; use context managers or fixtures that undo patches automatically.
+- **Playwright** runs real Chromium, Firefox and WebKit, gives each test an isolated browser context and waits automatically for elements to be ready, which removes most fixed sleeps and much of the flakiness common in older Selenium suites.
+- **Coverage** shows untested lines, not correctness; aim for meaningful tests on important paths rather than a number.
+
+## Three labs
+
+| Lab | What to build | What to show |
+| --- | --- | --- |
+| Fast content site | A static or island-based site with search and a small interactive widget | Lighthouse or field Core Web Vitals and total JavaScript size |
+| Secure API | An API with RS256 JWT verification, strict CORS, CSRF protection on cookie-based forms, a CSP header and input validation | A short threat-model note and tests for each defence |
+| Tested checkout | A checkout total calculator built with TDD, plus two Playwright end-to-end tests | Test run output; one bug reproduced by a failing test, then fixed |
+
+## Common mistakes
+
+- Client-rendering a content site and then wondering why search traffic is low.
+- Using HS256 with one secret shared by ten services.
+- Treating CORS as a security wall.
+- Storing tokens in local storage on a site with user-generated content.
+- Fixed `sleep` calls in end-to-end tests.
+
+## Related reading
+
+- [Backend interview questions on Git, Python and Node.js](/blog/backend-interview-questions-git-python-nodejs/)
+- [System design, microservices and API design](/blog/system-design-microservices-api-design-guide/)
+- [Tech interview prep: DSA, system design and behavioural rounds](/blog/tech-interview-prep-india-dsa-system-design/)
+- [ATS resume and portfolio overhaul](/blog/ats-resume-portfolio-overhaul-india/)
+
+## Sources
+
+- web.dev: Web Vitals.
+- Astro documentation: islands architecture.
+- TanStack Query documentation; Pagefind documentation.
+- OWASP Top 10 project; OWASP CSRF Prevention Cheat Sheet.
+- RFC 7636, Proof Key for Code Exchange.
+- MDN Web Docs: Content Security Policy.
+- pytest documentation: fixtures; Playwright documentation.

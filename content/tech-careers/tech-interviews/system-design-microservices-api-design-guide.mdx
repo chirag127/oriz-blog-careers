@@ -1,0 +1,234 @@
+---
+title: "System design, microservices and API design for interviews: scaling, CAP, consistent hashing, sagas and idempotency"
+description: "The system design concepts Indian product companies and GCCs test in 2026 for mid-level and senior engineers: scaling, load balancing, CDNs, the CAP theorem, consistent hashing, microservices boundaries, gRPC vs REST, sagas, circuit breakers, REST vs GraphQL, API versioning and idempotency keys, with answers and portfolio labs."
+slug: system-design-microservices-api-design-guide
+hub: careers
+category: tech-careers
+subcategory: tech-interviews
+tags: [tech-interviews, system-design, microservices, api-design, cap-theorem, consistent-hashing, grpc, graphql, idempotency, india]
+type: supporting
+tldr: "System design rounds test trade-offs, not diagrams. Know how to scale a stateless service horizontally, where load balancers and CDNs sit, what the CAP theorem really says (during a network partition you choose consistency or availability), and why consistent hashing with virtual nodes moves only about 1/N of keys when a node joins. For microservices, split by business boundary, give each service its own data, prefer sagas over two-phase commit and protect calls with timeouts, retries and circuit breakers. For APIs, choose REST or GraphQL by client needs, version deliberately and make every write that may be retried idempotent."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+  - https://martinfowler.com/articles/microservices.html
+  - https://grpc.io/docs/what-is-grpc/introduction/
+  - https://graphql.org/learn/
+  - https://spec.openapis.org/oas/latest.html
+  - https://www.rfc-editor.org/rfc/rfc9110
+  - https://ocw.mit.edu/
+---
+
+## In short
+
+- **System design is a conversation about trade-offs.** Use a fixed method: requirements, estimates, high-level design, deep dives.
+- **Scaling:** make services stateless, scale them horizontally behind a load balancer, cache at the edge with a CDN, and scale data with replicas and partitions.
+- **CAP:** when the network splits, a distributed store must choose between staying consistent and staying available.
+- **Consistent hashing** with virtual nodes moves only about 1/N of keys when a node is added, instead of almost all of them.
+- **Microservices:** split by business capability, one database per service, sagas for multi-step workflows, circuit breakers against cascading failure.
+- **APIs:** REST for simple resource access and caching, GraphQL when clients need flexible shapes, gRPC between internal services, idempotency keys on retried writes.
+- This post supports our pillar [Services vs product vs GCC tech careers in India](/blog/services-vs-product-vs-gcc-india/) and rewrites parts 11 to 13 of our earlier IT career guide.
+
+<ToolLink app="documents" tool="resume" label="Describe a design you owned in one resume line" />
+
+## Who gets a system design round
+
+| Level | What is expected |
+| --- | --- |
+| 0 to 2 years | Often no design round, or low-level design (classes and interfaces) |
+| 2 to 5 years | One high-level design round: a service with a database, cache and queue |
+| 5+ years | One or two rounds, deeper trade-offs, failure handling, cost and migration plans |
+| Staff and above | Ambiguous problems, multi-team systems, organisational trade-offs |
+
+Read [Engineering levels and bands in India](/blog/engineering-levels-bands-india/) to match the depth to your level, and [Tech interview prep](/blog/tech-interview-prep-india-dsa-system-design/) for the 4-step method and a practice schedule.
+
+## Scaling fundamentals
+
+### Vertical vs horizontal
+
+| Approach | Pros | Cons |
+| --- | --- | --- |
+| Vertical (bigger machine) | Simple, no code change | Hard upper limit, single point of failure |
+| Horizontal (more machines) | Near-unlimited, survives node loss | Needs stateless services, load balancing, distributed data |
+
+To scale horizontally, move session state out of the server (into a token, a cache or a database) so any instance can serve any request.
+
+### Load balancing
+
+| Layer | Works on | Can do |
+| --- | --- | --- |
+| Layer 4 (transport) | IP addresses and TCP or UDP ports | Very fast forwarding; no view of HTTP content |
+| Layer 7 (application) | HTTP requests | Route by path or header, terminate TLS, retry, rate limit |
+
+Common algorithms: round robin, least connections, and hashing on a key (for sticky routing). Health checks remove failed instances.
+
+### CDNs and edge caching
+
+A CDN keeps copies of static files close to users. It can also cache API responses that are the same for many users, controlled by HTTP headers such as `Cache-Control`, `ETag` and `Vary` (defined in the HTTP semantics standard, RFC 9110). Edge compute goes further and runs small functions at the CDN location, for example for redirects, authentication checks or personalisation. See [DevOps and platform engineering skills](/blog/devops-platform-engineer-skills-docker-kubernetes-cicd/) for serverless and edge platforms.
+
+## Distributed data
+
+### CAP in plain words
+
+A distributed store can be split by a network failure (a **partition**). During the partition it can either refuse some requests to stay **consistent**, or answer every request and risk returning stale data to stay **available**. Without a partition, you can have both. The more useful everyday trade-off is between latency and consistency: waiting for more replicas is safer but slower.
+
+| Choice during a partition | Examples of fit |
+| --- | --- |
+| Consistency first | Payments ledger, inventory counts, seat booking |
+| Availability first | Social feeds, product views, like counts |
+
+### Consistent hashing
+
+With naive hashing (`hash(key) mod N`), adding one server changes `N`, so almost every key moves and caches go cold. **Consistent hashing** places servers and keys on a ring; each key belongs to the next server clockwise. Adding a server moves only the keys in its new slice, about 1/N of the total. **Virtual nodes** (many ring positions per server) spread keys evenly and let you give stronger servers more positions. The idea was popularised by Amazon's Dynamo paper (2007).
+
+```mermaid
+flowchart LR
+  K1["key A"] --> S1["Server 1 (vnodes 1a, 1b, 1c)"]
+  K2["key B"] --> S2["Server 2 (vnodes 2a, 2b, 2c)"]
+  K3["key C"] --> S3["Server 3 (vnodes 3a, 3b, 3c)"]
+  N["New Server 4"] -.->|takes ~1/4 of keys| S1
+  N -.-> S2
+  N -.-> S3
+```
+
+### Replication and partitioning
+
+- **Leader-follower replication** sends writes to one leader and reads to followers; followers can lag, so read-your-own-writes may need the leader.
+- **Partitioning (sharding)** splits data by a key; choose a key with many values and even traffic.
+- **Quorums:** with N replicas, writing to W and reading from R where W + R > N means a read overlaps the latest write.
+
+## Microservices
+
+### When they help and when they hurt
+
+Microservices let teams deploy independently and scale parts of a system separately. They add network calls, partial failures, distributed data and much more operations work. A well-structured **modular monolith** is often the right start; split out a service when a team or a scaling need clearly demands it.
+
+### Boundaries
+
+Split by **business capability** (orders, payments, catalogue), using domain-driven design's **bounded contexts**: each service owns its model and its words. Each service owns its **database**; other services get data through its API or events, never by reading its tables. This means **eventual consistency** between services.
+
+### Communication
+
+| Style | Use when |
+| --- | --- |
+| REST over HTTP with JSON | Public APIs, simple internal calls, browser clients |
+| gRPC (HTTP/2 and Protocol Buffers) | High-volume internal calls, strict contracts, streaming |
+| Events through a log or queue | Other services react later; decoupling and fan-out |
+
+gRPC is usually faster than JSON over HTTP/1.1 because Protocol Buffers are compact binary, HTTP/2 multiplexes many calls on one connection, and code is generated from one `.proto` contract.
+
+### Sagas instead of distributed transactions
+
+A **two-phase commit** locks resources across services until all agree, which is slow and fragile. A **saga** runs a sequence of local transactions; if a later step fails, earlier steps are undone with **compensating actions** (refund the payment, release the seat).
+
+| Saga style | How it works | Trade-off |
+| --- | --- | --- |
+| Orchestration | A coordinator tells each service what to do next | Easy to follow; coordinator is central |
+| Choreography | Each service reacts to events from others | Loosely coupled; harder to trace |
+
+Use the **outbox pattern** to publish events reliably: write the event to an outbox table in the same local transaction, and a relay publishes it.
+
+### Resilience patterns
+
+| Pattern | Protects against |
+| --- | --- |
+| Timeouts on every call | Threads or connections stuck forever |
+| Retries with exponential backoff and jitter | Short glitches, without a retry storm |
+| Circuit breaker | Hammering a dead dependency; fails fast and recovers through a half-open state |
+| Bulkhead | One slow dependency using up all threads or connections |
+| Fallbacks | Show cached or default data when a non-critical service is down |
+
+A **cascading failure** is when one slow service makes its callers slow, and so on up the chain until the whole system stalls. Timeouts, circuit breakers and bulkheads stop the spread.
+
+## API design
+
+### REST vs GraphQL vs gRPC
+
+| Need | Good choice |
+| --- | --- |
+| Public resource API, HTTP caching, simple clients | REST with an OpenAPI description |
+| Many client types needing different data shapes, fewer round trips | GraphQL |
+| Internal service-to-service calls with strict contracts | gRPC |
+
+GraphQL solves **over-fetching** (getting fields you do not need) and **under-fetching** (needing several calls). It adds its own problems: query cost limits, N+1 database calls (fix with batching such as DataLoader) and harder HTTP caching.
+
+### REST design checklist
+
+- Nouns for resources, plural: `/orders`, `/orders/{id}`.
+- Use HTTP methods by meaning: GET reads, POST creates, PUT replaces, PATCH updates part, DELETE removes.
+- Clear status codes: 201 on create, 400 for bad input, 401 not authenticated, 403 not allowed, 404 not found, 409 conflict, 429 rate limited.
+- Cursor-based pagination for large or changing lists.
+- One consistent error body with a code and a message.
+- Compress responses and paginate, rather than returning everything.
+
+### Versioning
+
+| Method | Example | Notes |
+| --- | --- | --- |
+| URI | `/v1/orders` | Most visible and easiest to route |
+| Header or media type | `Accept: application/vnd.example.v2+json` | Cleaner URLs; harder to test in a browser |
+| No versions, only additive changes | New optional fields only | Works if you never break clients |
+
+Whatever you choose, never remove or rename fields without a deprecation period.
+
+### Idempotency keys
+
+Networks fail after the server has done the work, so clients retry. For a payment, a retry must not charge twice. The client sends an `Idempotency-Key` header with a unique value per logical operation. The server:
+
+1. Rejects the request if the key is missing (for endpoints that need one).
+2. Atomically claims the key (for example `SET key "in-progress" NX` with a TTL in Redis, or a unique row in the database).
+3. If the key already holds a stored response, returns that same response.
+4. If the key is still in progress, returns 409 so the client waits and retries.
+5. Otherwise processes the request, stores the response under the key, and returns it.
+
+Claiming the key **before** processing is what stops two parallel twin requests from both running.
+
+## Questions with answers
+
+**Why are virtual nodes needed in consistent hashing?** With few physical nodes, ring positions are uneven, so one server gets a much larger slice. Many virtual nodes per server even out the load and spread a failed server's keys across all the others.
+
+**Why prefer sagas over two-phase commit?** Two-phase commit blocks resources while waiting on every participant and fails badly if the coordinator dies. Sagas use local transactions and compensations, so services stay independent and available.
+
+**How do you design a URL shortener?** Requirements (create, redirect, analytics, custom aliases), estimates (writes and reads per second, storage over 5 years), an ID scheme (base62 of a unique counter or a random ID with a collision check), a key-value store, a cache in front for hot links, a CDN or edge redirect, and asynchronous click analytics through a queue.
+
+**When is a monolith the better choice?** Small team, unclear domain boundaries, and no part that needs separate scaling. Keep modules clean so you can split later.
+
+## Portfolio labs
+
+| Lab | What to build | What to show |
+| --- | --- | --- |
+| Consistent hashing simulator | A hash ring class with virtual nodes; map 10,000 keys; add and remove servers | Share of keys that moved, close to 1/N, compared with naive hashing |
+| Resilient service pair | Two services talking over gRPC; a circuit breaker and fallback in the caller | Kill the backend: the caller fails fast and recovers |
+| Idempotent payment endpoint | `POST /charges` with an `Idempotency-Key` and a Redis or database claim | Two concurrent identical requests produce one charge |
+
+Write a one-page design document for each, with a diagram and the trade-offs you chose.
+
+## Common mistakes
+
+- Drawing boxes before writing the requirements and numbers.
+- Saying "we will use microservices and Kafka" for a system with 100 users.
+- Quoting CAP as "pick any two".
+- Retrying without backoff, which turns a small outage into a big one.
+- Forgetting idempotency on any write a client may retry.
+
+## Related reading
+
+- [Tech interview prep: DSA, system design and behavioural rounds](/blog/tech-interview-prep-india-dsa-system-design/)
+- [Database, caching and Kafka interview questions](/blog/database-caching-kafka-interview-questions/)
+- [DevOps and platform engineering skills](/blog/devops-platform-engineer-skills-docker-kubernetes-cicd/)
+- [Upskilling for software engineers](/blog/upskilling-courses-books-engineers-india/)
+
+## Sources
+
+- DeCandia et al., "Dynamo: Amazon's Highly Available Key-value Store" (SOSP 2007).
+- Martin Fowler and James Lewis, "Microservices".
+- gRPC documentation: introduction.
+- GraphQL documentation: learn.
+- OpenAPI Specification.
+- RFC 9110, HTTP Semantics.
+- MIT OpenCourseWare distributed systems lectures.
