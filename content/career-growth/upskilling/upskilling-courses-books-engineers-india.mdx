@@ -1,0 +1,146 @@
+---
+title: "Upskilling for software engineers in India: a short, curated list of books, courses and a study plan"
+description: "A focused upskilling plan for Indian software engineers: how to choose what to learn, a short list of proven books and free or low-cost courses by stage, how to buy paid courses without wasting money, and a weekly schedule that works with a full-time job."
+slug: upskilling-courses-books-engineers-india
+hub: careers
+category: career-growth
+subcategory: upskilling
+tags: [upskilling, courses, books, nptel, learning-plan, software-engineering, system-design, career-growth, india]
+type: supporting
+tldr: "Most engineers do not need 200 courses; they need 10 to 15 well-chosen resources and a schedule. Pick one goal for the next 6 months, learn the fundamentals from one book and one course per topic, and prove the skill with a project. Free sources such as NPTEL, official documentation and university lectures cover most of what product companies test. Buy paid courses only during sales, only for a topic you will start this week, and check the update date first."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://onlinecourses.nptel.ac.in/
+  - https://swayam.gov.in/
+  - https://ocw.mit.edu/
+  - https://git-scm.com/book/en/v2
+  - https://docs.python.org/3/tutorial/
+---
+
+## In short
+
+- **One goal per 6 months.** For example: "move from support to backend development" or "pass system design interviews at product companies".
+- **One book plus one course plus one project per topic.** More resources rarely mean more learning.
+- **Free first.** NPTEL, SWAYAM, MIT OpenCourseWare, official documentation and free books cover most fundamentals.
+- **Paid courses:** buy only on sale, only when you will start this week, and check when the course was last updated.
+- **Schedule beats motivation.** 8 to 10 fixed hours a week for 6 months is about 220 hours, enough for a real shift.
+- This post supports our pillar [Degrees while working in India](/blog/degrees-while-working-india/).
+
+<ToolLink app="money" tool="goal" label="Set a small learning budget and track it" />
+
+## How to choose what to learn
+
+```mermaid
+flowchart TD
+  A["Where are you now?"] --> B{"Writing production code daily?"}
+  B -- No --> C["Stage 1: fundamentals + one language + Git"]
+  B -- Yes --> D{"Can you design and debug a service end to end?"}
+  D -- No --> E["Stage 2: databases, APIs, testing, cloud basics"]
+  D -- Yes --> F{"Targeting senior or product roles?"}
+  F -- Yes --> G["Stage 3: system design, DSA for interviews, distributed systems"]
+  F -- No --> H["Stage 3b: specialise (data, ML, security, frontend)"]
+```
+
+Write your goal in one sentence and keep it visible. Every resource you add must serve it. If you cannot say how a course helps that sentence, skip it.
+
+## Stage 1: fundamentals
+
+| Topic | Book (one) | Course or free source (one) | Proof project |
+| --- | --- | --- | --- |
+| Programming in Python | *Automate the Boring Stuff with Python* (free online) or *Fluent Python* later | Official Python tutorial; an NPTEL programming course | A script that automates a real task at work |
+| Git and GitHub | *Pro Git* (free online) | Pro Git chapters 1 to 3 plus practice | Public repo with clean commits and a README |
+| Computer science basics | *Grokking Algorithms* | NPTEL data structures course | Solve 50 easy problems by topic |
+| Command line and Linux | Any short Linux command-line guide | Practice on a free VM or WSL | Set up a dev environment from scratch |
+
+## Stage 2: building real software
+
+| Topic | Book | Course or free source | Proof project |
+| --- | --- | --- | --- |
+| Databases | *Designing Data-Intensive Applications* (chapters 1 to 3 first) | PostgreSQL official tutorial | A small app with a schema, indexes and migrations |
+| Web APIs | *Designing Web APIs* or framework docs | FastAPI or Spring Boot official guides | A REST API with auth, tests and docs |
+| Testing | *Unit Testing Principles, Practices, and Patterns* | Framework test docs | 80% meaningful test coverage on your API |
+| Cloud basics | Provider's free learning paths | One associate-level cloud certification syllabus (optional exam) | Deploy your API with CI on a free tier |
+
+## Stage 3: senior and interview skills
+
+| Topic | Book | Course or free source | Proof project |
+| --- | --- | --- | --- |
+| System design | *Designing Data-Intensive Applications* (full); *System Design Interview* Vol. 1 and 2 | Free design write-ups from engineering blogs | Write 5 design documents for common systems |
+| DSA for interviews | *Cracking the Coding Interview* | A pattern-based problem list (about 150 problems) | Timed mock interviews weekly |
+| Code quality | *The Pragmatic Programmer*; *Clean Architecture* | Code review in your team | Refactor a module and measure fewer bugs |
+| Distributed systems | MIT 6.824 lecture notes (free) | MIT OpenCourseWare | Implement a toy key-value store with replication |
+
+For interview strategy, read [Tech interview prep for Indian engineers](/blog/tech-interview-prep-india-dsa-system-design/).
+
+## Specialisation tracks (pick one)
+
+- **Data and ML:** statistics refresher, SQL depth, one ML course (NPTEL has several), then a domain project with real data.
+- **AI engineering:** retrieval, evaluation and safety basics; build one useful tool with a public API and an evaluation set. See [AI and the engineering job](/blog/ai-and-the-engineering-job-india/).
+- **Security:** OWASP Top 10, secure coding, one hands-on lab platform.
+- **Frontend:** modern HTML and CSS, accessibility, one framework, performance basics.
+
+## Buying paid courses without wasting money
+
+Our old series listed hundreds of Udemy courses. We dropped that approach. A long list makes people buy more and finish less. Use these rules instead:
+
+1. **Buy only when you will start within 7 days.**
+2. **Check the "last updated" date.** For fast-moving topics (cloud, AI, frameworks), skip courses not updated in the last 18 months.
+3. **Check the curriculum against your proof project.** If the course does not build something close to it, skip it.
+4. **Wait for sales.** Many course marketplaces run frequent discounts; full price is rarely needed [LIKELY].
+5. **One paid course at a time.** Finish or drop it before buying another.
+6. **Prefer official and university material for fundamentals.** Paid courses are most useful for guided projects and fast-changing tools.
+
+<Callout type="note" title="No affiliate links">
+
+This hub does not use affiliate links for courses or books. We name resources only because they are widely used and stable. Check prices yourself.
+
+</Callout>
+
+## A weekly schedule that survives a full-time job
+
+| Slot | Time | Activity |
+| --- | --- | --- |
+| Tue, Thu evenings | 90 minutes each | Course or book chapter + notes |
+| Wed evening | 60 minutes | Practice problems or exercises |
+| Saturday | 3 to 4 hours | Build the proof project |
+| Sunday | 30 minutes | Review the week, plan next week |
+
+That is about 8 hours a week. Over 26 weeks, about 210 hours.
+
+<Chart type="bar" title="Hours of focused learning in 6 months by weekly commitment" data={[{"weekly":"4 hours/week","hours":104},{"weekly":"8 hours/week","hours":208},{"weekly":"12 hours/week","hours":312}]} x="weekly" y={["hours"]} />
+
+## Proving the skill
+
+Learning only counts when someone else can see it:
+
+- A public repository with a clear README and tests.
+- A short write-up of what you built and what broke.
+- A line on your resume with a measurable result. See [ATS resume and portfolio overhaul](/blog/ats-resume-portfolio-overhaul-india/).
+- A conversation in an interview where you explain trade-offs.
+
+## Common mistakes
+
+- Collecting courses instead of finishing one.
+- Switching topics every two weeks.
+- Watching videos at 2x speed without writing code.
+- Skipping fundamentals to chase the newest framework.
+- Learning alone with no feedback. Join a study group or ask a senior for one review a month.
+
+## Related reading
+
+- [Degrees while working in India](/blog/degrees-while-working-india/)
+- [Career switch plan for Indian professionals](/blog/career-switch-india-plan/)
+- [Tech interview prep for Indian engineers](/blog/tech-interview-prep-india-dsa-system-design/)
+- [AI and the engineering job in India](/blog/ai-and-the-engineering-job-india/)
+
+## Sources
+
+- NPTEL and SWAYAM official portals.
+- MIT OpenCourseWare.
+- *Pro Git*, second edition (git-scm.com).
+- Python official tutorial (docs.python.org).
