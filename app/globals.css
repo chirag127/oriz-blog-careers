@@ -1,0 +1,34 @@
+@import "tailwindcss";
+/* Kit theme: neutral shadcn tokens, system font, dark variant, and @source for the shell components. */
+@import "../node_modules/@chirag127/layout/dist/theme.css";
+/* Fumadocs default theme mapped onto the shadcn tokens, plus its typography (prose) preset. */
+@import "fumadocs-ui/css/shadcn.css";
+@import "fumadocs-ui/css/preset.css";
+
+@source "../node_modules/@chirag127/layout/dist";
+@source "../node_modules/@chirag127/consent/dist";
+@source "../node_modules/@chirag127/ads/dist";
+
+@layer base {
+  html {
+    scroll-padding-top: 1rem;
+  }
+}
+
+/* Glossary popovers use the native Popover API (no JavaScript). */
+[popover].term-popover {
+  margin: auto;
+  max-width: min(24rem, calc(100vw - 2rem));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-hover {
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-1px);
+  }
+}
