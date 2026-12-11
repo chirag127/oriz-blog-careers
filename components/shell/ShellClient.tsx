@@ -49,7 +49,8 @@ export function ShellClient({ nav, footer, brandIcon, children }: ShellClientPro
       mainClassName="max-w-7xl"
       search={{
         loadPagefind,
-        label: 'Search careers guides',
+        // Short label: the md:w-56 header button wraps longer text onto two lines.
+        label: 'Search careers',
         placeholder: 'Search careers guides...',
       }}
     >

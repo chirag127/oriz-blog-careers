@@ -17,8 +17,13 @@ stale_after: 2027-06-11
   (`fumadocs-ui/css/shadcn.css` and `preset.css`), the runtime MDX preset (GFM, heading IDs, TOC),
   `remarkMdxMermaid`, `Callout` and `InlineTOC`. `fumadocs-mdx` is not used: posts are compiled with
   `@mdx-js/mdx` `evaluate` at build time in `lib/mdx.ts`.
-- Kit packages vendored as tarballs in `vendor/` (`file:` dependencies): `@chirag127/layout`, `seo`,
-  `consent`, `ads`. Refresh them from `oriz-kit/.tarballs/` and run `pnpm install`.
+- Kit packages vendored as tarballs in `vendor/` (`file:` dependencies): `@chirag127/layout` 0.2.0, `seo` 0.2.0,
+  `consent` 0.2.0, `ads` 0.2.0 (oriz-kit 83c9487). Refresh them from `oriz-kit/.tarballs/` and run `pnpm install`.
+  Delete `.next/` before the next build after a kit update; a stale cache keeps old kit CSS.
+- Layout 0.2.0: the desktop sidebar collapses to a 56 px rail and peeks a 256 px overlay on hover or focus
+  (`collapsible` defaults to true). Tooltips are Base UI and load lazily. This site needs no AI packages
+  (no `oz-ai` or `ai-settings`): TL;DR is frontmatter, built at build time.
+- Keep the header search `label` short ("Search careers"): the `md:w-56` button wraps longer text onto two lines.
 - Pagefind 1.6.0 builds the search index after `next build` (`pnpm build`). The kit Ctrl+K palette loads
   `/blog/careers/pagefind/pagefind.js` only when opened.
 
