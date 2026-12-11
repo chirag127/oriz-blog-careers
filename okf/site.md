@@ -10,6 +10,15 @@ stale_after: 2027-06-11
 
 # Careers hub site build
 
+## Repo location
+
+- `chirag127/oriz-blog-careers` is a submodule at `hubs/oriz-blog-careers/` in the blog umbrella
+  `chirag127/oriz-guides` (workspace path `repos/own/public/oriz-guides/hubs/oriz-blog-careers/`, moved there
+  from `repos/own/public/oriz-blog-careers/` on 2026-12-11).
+- `oriz-guides` is the `guides/` submodule of the top umbrella `chirag127/oriz` (home site; `apps/` = oriz-apps,
+  `kit/` = oriz-kit). The `/blog/` index, `/blog/rss.xml`, redirects and cross-hub checks live in `oriz-guides`.
+- Scripts, configs, CI and tests use only paths inside this repo, so the move needed no code change.
+
 ## Stack
 
 - Next.js 16.5.1 App Router, `output: 'export'`, `trailingSlash: true`, `basePath: '/blog/careers'`, built with webpack.
@@ -18,7 +27,9 @@ stale_after: 2027-06-11
   `remarkMdxMermaid`, `Callout` and `InlineTOC`. `fumadocs-mdx` is not used: posts are compiled with
   `@mdx-js/mdx` `evaluate` at build time in `lib/mdx.ts`.
 - Kit packages vendored as tarballs in `vendor/` (`file:` dependencies): `@chirag127/layout` 0.2.1, `seo` 0.2.0,
-  `consent` 0.2.0, `ads` 0.2.0 (oriz-kit 4c246dd). Refresh them from `oriz-kit/.tarballs/` and run `pnpm install`.
+  `consent` 0.2.0, `ads` 0.2.0 (oriz-kit 4c246dd). Refresh them by copying from the oriz-kit `.tarballs/` folder
+  (workspace path `repos/own/public/oriz-kit/.tarballs/`, three levels up from this hub as
+  `../../../oriz-kit/.tarballs/`) and run `pnpm install`. No script or config reads that path.
   Delete `.next/` before the next build after a kit update; a stale cache keeps old kit CSS.
 - Layout 0.2.1: the desktop sidebar collapses to a 56 px rail and peeks a 256 px overlay on hover or focus
   (`collapsible` defaults to true), tooltips are Base UI and load lazily, and the header search label truncates

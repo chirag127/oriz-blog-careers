@@ -43,8 +43,9 @@ Hub never publishes job listings.
 ## Migration
 
 - Owner rule: rewrite and merge everything, delete nothing before migration. Sources are read-only.
-- Merged so far: the 6 oriz-site early-career library articles, the VRS and gratuity library article,
-  their 7 duplicates in personal-finance-encyclopedia/legacy, and the it-career-guide index and part 1.
-- Pending: the rest of it-career-guide (technical parts are candidates for the tech hub), degrees-while-working
-  (29), ultimate-roadmap (6) and one freelance post. Each pending row names its target subcategory.
+- Done: `migration.json` has 98 rows (97 `merged`, 1 `migrated`) and 0 `pending` (checked 2026-12-11).
+  This covers the oriz-site early-career and VRS library articles and their legacy duplicates, the whole
+  it-career-guide, degrees-while-working, ultimate-roadmap and the freelance post.
+- The `old_path` values name the old `oriz-site` repo, which was backed up and deleted on 2026-12-11. They are a
+  record only.
 - Old it-career-guide salary tables were dropped because they had no sources.
