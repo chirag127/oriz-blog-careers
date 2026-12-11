@@ -6,8 +6,8 @@ careers. No job listings. Read `okf/index.md` first.
 ## Where this repo lives
 
 - Repo `chirag127/oriz-blog-careers`, a submodule at `hubs/oriz-blog-careers/` in the blog umbrella
-  `chirag127/oriz-guides`. In the `C:/ws` workspace: `repos/own/public/oriz-guides/hubs/oriz-blog-careers/`.
-- `oriz-guides` is the `guides/` submodule of the top umbrella `chirag127/oriz` (the home site, with `apps/`
+  `chirag127/oriz-guides`. In the `C:/ws` workspace: `repos/own/public/oriz-in/guides/hubs/oriz-blog-careers/`.
+- `oriz-guides` is the `guides/` submodule of the top umbrella `chirag127/oriz-root` (the home site, with `apps/`
   = oriz-apps and `kit/` = oriz-kit).
 - Shared blog assets (the `/blog/` index, RSS, redirects, cross-hub checks, taxonomy and blog rules) live in
   `oriz-guides`, not here. Commit and push here first, then bump the pointer in `oriz-guides`.

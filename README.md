@@ -7,7 +7,7 @@ change, workplace rights, job search, tech careers and career growth. It has no 
 
 - Repo: `chirag127/oriz-blog-careers`.
 - It is a submodule at `hubs/oriz-blog-careers/` in the blog umbrella `chirag127/oriz-guides`.
-- `oriz-guides` is the `guides/` submodule of the top umbrella `chirag127/oriz` (the home site).
+- `oriz-guides` is the `guides/` submodule of the top umbrella `chirag127/oriz-root` (the home site).
 - Shared blog assets (the `/blog/` index, RSS, redirects, cross-hub checks) live in `oriz-guides`.
 
 ## Stack
